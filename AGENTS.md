@@ -18,3 +18,8 @@
 ## 界面修改
 
 - 已确认的界面采用冷白底、钴蓝强调色和线条图标。按现有布局修改视觉样式，功能和入口按用户明确要求增删。
+
+## 云端 Release APK
+
+- 在 GitHub Actions 手动运行 `Release APK`。构建任务使用仓库的 `RELEASE_KEY_STORE`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` 和 `RELEASE_STORE_PASSWORD` 签名配置。
+- 从 Actions 的 `yejian-release` 构建产物下载 APK 和 SHA-256 校验文件。持续使用同一签名密钥，以便后续安装包覆盖升级。

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_background">#FF1A2F5A</color>
+    <color name="launcher_background">#FF242424</color>
     <color name="theme_toolbar_light">#F3F5FB</color>
     <color name="theme_accent_light">#314DE0</color>
     <color name="theme_background_light">#F8F9FC</color>
