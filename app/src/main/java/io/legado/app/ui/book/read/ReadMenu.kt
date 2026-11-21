@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.ColorStateList
 import android.database.ContentObserver
 import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
@@ -98,10 +97,6 @@ class ReadMenu @JvmOverloads constructor(
         context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
     }
 
-    private var bottomBackgroundList: ColorStateList = Selector.colorBuild()
-        .setDefaultColor(bgColor)
-        .setPressedColor(ColorUtils.darkenColor(bgColor))
-        .create()
     private var onMenuOutEnd: (() -> Unit)? = null
     private val showBrightnessView
         get() = context.getPrefBoolean(
@@ -197,8 +192,8 @@ class ReadMenu @JvmOverloads constructor(
             tvChapterUrl.setTextColor(textColor)
         }
         val brightnessBackground = GradientDrawable()
-        brightnessBackground.cornerRadius = 5F.dpToPx()
-        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.5f))
+        brightnessBackground.cornerRadius = 16F.dpToPx()
+        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.94f))
         llBrightness.background = brightnessBackground
         if (AppConfig.isEInkMode) {
             titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)
@@ -206,13 +201,22 @@ class ReadMenu @JvmOverloads constructor(
         } else {
             llBottomBg.setBackgroundColor(bgColor)
         }
-        fabSearch.backgroundTintList = bottomBackgroundList
+        val shortcutColor = if (AppConfig.isEInkMode) {
+            bgColor
+        } else {
+            ColorUtils.blendColors(bgColor, context.accentColor, 0.1f)
+        }
+        val shortcutTint = Selector.colorBuild()
+            .setDefaultColor(shortcutColor)
+            .setPressedColor(ColorUtils.blendColors(shortcutColor, textColor, 0.12f))
+            .create()
+        fabSearch.backgroundTintList = shortcutTint
         fabSearch.setColorFilter(textColor)
-        fabAutoPage.backgroundTintList = bottomBackgroundList
+        fabAutoPage.backgroundTintList = shortcutTint
         fabAutoPage.setColorFilter(textColor)
-        fabReplaceRule.backgroundTintList = bottomBackgroundList
+        fabReplaceRule.backgroundTintList = shortcutTint
         fabReplaceRule.setColorFilter(textColor)
-        fabNightTheme.backgroundTintList = bottomBackgroundList
+        fabNightTheme.backgroundTintList = shortcutTint
         fabNightTheme.setColorFilter(textColor)
         tvPre.setTextColor(textColor)
         tvNext.setTextColor(textColor)
@@ -265,10 +269,6 @@ class ReadMenu @JvmOverloads constructor(
         } else {
             context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
         }
-        bottomBackgroundList = Selector.colorBuild()
-            .setDefaultColor(bgColor)
-            .setPressedColor(ColorUtils.darkenColor(bgColor))
-            .create()
     }
 
     fun upBrightnessState() {

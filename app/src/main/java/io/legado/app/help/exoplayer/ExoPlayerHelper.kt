@@ -26,7 +26,6 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import com.google.gson.reflect.TypeToken
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.GSON
-import io.legado.app.utils.externalCache
 import io.legado.app.utils.fromJsonArray
 import okhttp3.CacheControl
 import splitties.init.appCtx
@@ -123,7 +122,7 @@ object ExoPlayerHelper {
         val databaseProvider = StandaloneDatabaseProvider(appCtx)
         return@lazy SimpleCache(
             //Exoplayer的缓存路径
-            File(appCtx.externalCache, "exoplayer"),
+            File(appCtx.cacheDir, "exoplayer"),
             //100M的缓存
             LeastRecentlyUsedCacheEvictor((100 * 1024 * 1024).toLong()),
             //记录缓存的数据库

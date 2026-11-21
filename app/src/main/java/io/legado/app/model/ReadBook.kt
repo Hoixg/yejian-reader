@@ -84,8 +84,7 @@ object ReadBook : CoroutineScope by MainScope() {
     /* 跳转进度前进度记录 */
     var lastBookProgress: BookProgress? = null
 
-    /* web端阅读进度记录 */
-    var webBookProgress: BookProgress? = null
+    var pendingExternalProgress: BookProgress? = null
 
     var preDownloadTask: Job? = null
     val downloadedChapters = hashSetOf<Int>()
@@ -116,7 +115,7 @@ object ReadBook : CoroutineScope by MainScope() {
         callBack?.upPageAnim()
         upWebBook(book)
         lastBookProgress = null
-        webBookProgress = null
+        pendingExternalProgress = null
         TextFile.clear()
         synchronized(this) {
             loadingChapters.clear()

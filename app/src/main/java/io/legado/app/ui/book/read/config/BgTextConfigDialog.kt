@@ -48,8 +48,7 @@ import io.legado.app.utils.createFileIfNotExist
 import io.legado.app.utils.createFileReplace
 import io.legado.app.utils.createFolderReplace
 import io.legado.app.utils.delete
-import io.legado.app.utils.externalCache
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.find
 import io.legado.app.utils.getFile
 import io.legado.app.utils.inputStream
@@ -315,7 +314,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         }
         execute {
             val exportFiles = arrayListOf<File>()
-            val configDir = requireContext().externalCache.getFile("readConfig")
+            val configDir = requireContext().cacheDir.getFile("readConfig")
             configDir.createFolderReplace()
             val configFile = configDir.getFile("readConfig.json")
             configFile.createFileReplace()
@@ -341,7 +340,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                 val bgExportFile = copyBgImage(path, configDir) ?: return@repeat
                 exportFiles.add(bgExportFile)
             }
-            val configZipPath = FileUtils.getPath(requireContext().externalCache, configFileName)
+            val configZipPath = FileUtils.getPath(requireContext().cacheDir, configFileName)
             if (ZipUtils.zipFiles(exportFiles, File(configZipPath))) {
                 val exportDir = FileDoc.fromDir(uri)
                 exportDir.find(exportFileName)?.delete()
@@ -429,7 +428,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                     appCtx.toastOnUi("下载图片中...")
                     val analyzeUrl = AnalyzeUrl(uri.toString())
                     val url = analyzeUrl.urlNoQuery
-                    var file = requireContext().externalFiles
+                    var file = requireContext().appDataDir
                     val res = okHttpClient.newCallResponse(0) {
                         addHeaders(analyzeUrl.headerMap)
                         url(url)
@@ -465,7 +464,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         }
         readUri(uri) { fileDoc, inputStream ->
             kotlin.runCatching {
-                var file = requireContext().externalFiles
+                var file = requireContext().appDataDir
                 val suffix = if (fileDoc.name.contains(".9.png", true)) {
                     ".9.png"
                 } else {

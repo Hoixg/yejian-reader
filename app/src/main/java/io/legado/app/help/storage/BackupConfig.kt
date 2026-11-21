@@ -54,11 +54,9 @@ object BackupConfig {
         PreferKey.defaultCover,
         PreferKey.defaultCoverDark,
         PreferKey.backupPath,
-        PreferKey.defaultBookTreeUri,
         PreferKey.webDavDeviceName,
         PreferKey.launcherIcon,
         PreferKey.bitmapCacheSize,
-        PreferKey.webServiceWakeLock,
         PreferKey.readAloudWakeLock,
         PreferKey.audioPlayWakeLock
     )

@@ -2,26 +2,20 @@ package io.legado.app.help
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.os.Debug
 import android.os.Looper
 import android.webkit.WebSettings
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
-import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.model.ReadAloud
-import io.legado.app.utils.FileDoc
 import io.legado.app.utils.FileUtils
-import io.legado.app.utils.createFileIfNotExist
 import io.legado.app.utils.createFolderReplace
-import io.legado.app.utils.externalCache
 import io.legado.app.utils.getFile
 import io.legado.app.utils.longToastOnUiLegacy
 import io.legado.app.utils.stackTraceStr
-import io.legado.app.utils.writeText
 import splitties.init.appCtx
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -144,26 +138,15 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
             val timestamp = System.currentTimeMillis()
             val time = format.format(Date())
             val fileName = "crash-$time-$timestamp.log"
-            try {
-                val backupPath = AppConfig.backupPath
-                    ?: throw NoStackTraceException("备份路径未配置")
-                val uri = Uri.parse(backupPath)
-                val fileDoc = FileDoc.fromUri(uri, true)
-                fileDoc.createFileIfNotExist(fileName, "crash")
-                    .writeText(crashLog)
-            } catch (_: Exception) {
-            }
             kotlin.runCatching {
-                appCtx.externalCacheDir?.let { rootFile ->
-                    val exceedTimeMillis = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
-                    rootFile.getFile("crash").listFiles()?.forEach {
-                        if (it.lastModified() < exceedTimeMillis) {
-                            it.delete()
-                        }
+                val crashDir = appCtx.cacheDir.getFile("crash")
+                val exceedTimeMillis = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(7)
+                crashDir.listFiles()?.forEach {
+                    if (it.lastModified() < exceedTimeMillis) {
+                        it.delete()
                     }
-                    FileUtils.createFileIfNotExist(rootFile, "crash", fileName)
-                        .writeText(crashLog)
                 }
+                FileUtils.createFileIfNotExist(crashDir, fileName).writeText(crashLog)
             }
         }
 
@@ -172,7 +155,7 @@ class CrashHandler(val context: Context) : Thread.UncaughtExceptionHandler {
          */
         fun doHeapDump(manually: Boolean = false) {
             val heapDir = appCtx
-                .externalCache
+                .cacheDir
                 .getFile("heapDump")
             heapDir.createFolderReplace()
             val fileName = if (manually) {

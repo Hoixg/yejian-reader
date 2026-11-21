@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.net.toUri
@@ -13,24 +14,23 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
+import io.legado.app.constant.AppPattern
 import io.legado.app.constant.PreferKey
-import io.legado.app.data.appDb
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.permission.Permissions
-import io.legado.app.lib.permission.PermissionsCompat
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.ui.book.import.BaseImportBookActivity
+import io.legado.app.model.localBook.LocalBook
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.widget.SelectActionBar
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.gone
 import io.legado.app.utils.isContentScheme
-import io.legado.app.utils.isUri
 import io.legado.app.utils.launch
 import io.legado.app.utils.putPrefInt
+import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.visible
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
@@ -59,6 +59,28 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
         }
     }
 
+    private val selectFiles = registerForActivityResult(OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            lifecycleScope.launch {
+                runCatching {
+                    withContext(IO) {
+                        val books = uris.filter { uri ->
+                            val name = FileDoc.fromUri(uri, false).name
+                            AppPattern.bookFileRegex.matches(name) || ArchiveUtils.isArchive(name)
+                        }
+                        require(books.isNotEmpty()) { getString(R.string.file_not_supported, "") }
+                        LocalBook.importFiles(books)
+                    }
+                }.onSuccess {
+                    toastOnUi(R.string.success)
+                    upPath()
+                }.onFailure {
+                    toastOnUi(it.localizedMessage)
+                }
+            }
+        }
+    }
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         searchView.queryHint = getString(R.string.screen) + " • " + getString(R.string.local_book)
         onBackPressedDispatcher.addCallback(this) {
@@ -69,9 +91,6 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
         lifecycleScope.launch {
             initView()
             initEvent()
-            if (setBookStorage() && AppConfig.importBookPath.isNullOrBlank()) {
-                AppConfig.importBookPath = AppConfig.defaultBookTreeUri
-            }
             initData()
         }
     }
@@ -90,7 +109,8 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
 
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.menu_select_folder -> selectFolder.launch()
+            R.id.menu_select_files -> selectFiles.launch(arrayOf("*/*"))
+            R.id.menu_select_folder -> selectFolder.launch { mode = HandleFileContract.DIR_SYS }
             R.id.menu_scan_folder -> scanFolder()
             R.id.menu_import_file_name -> alertImportFileName()
             R.id.menu_sort_name -> upSort(0)
@@ -162,19 +182,12 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
             upPath()
         } else {
             val lastPath = AppConfig.importBookPath
-            if (lastPath.isNullOrBlank()) {
+            val rootUri = lastPath?.toUri()
+            if (rootUri == null || !rootUri.isContentScheme()) {
                 binding.tvEmptyMsg.visible()
-                selectFolder.launch()
+                selectFiles.launch(arrayOf("*/*"))
             } else {
-                val rootUri = if (lastPath.isUri()) {
-                    lastPath.toUri()
-                } else {
-                    Uri.fromFile(File(lastPath))
-                }
-                when {
-                    rootUri.isContentScheme() -> initRootPath(rootUri)
-                    else -> initRootPath(rootUri.path!!)
-                }
+                initRootPath(rootUri)
             }
         }
     }
@@ -184,7 +197,7 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
             val doc = DocumentFile.fromTreeUri(this, rootUri)
             if (doc == null || doc.name.isNullOrEmpty() || !doc.isDirectory) {
                 binding.tvEmptyMsg.visible()
-                selectFolder.launch()
+                selectFolder.launch { mode = HandleFileContract.DIR_SYS }
             } else {
                 viewModel.subDocs.clear()
                 viewModel.rootDoc = FileDoc.fromDocumentFile(doc)
@@ -192,32 +205,8 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
             }
         }.onFailure {
             binding.tvEmptyMsg.visible()
-            selectFolder.launch()
+            selectFolder.launch { mode = HandleFileContract.DIR_SYS }
         }
-    }
-
-    private fun initRootPath(path: String) {
-        binding.tvEmptyMsg.visible()
-        PermissionsCompat.Builder()
-            .addPermissions(*Permissions.Group.STORAGE)
-            .rationale(R.string.tip_perm_request_storage)
-            .onGranted {
-                kotlin.runCatching {
-                    val file = File(path)
-                    if (!file.isDirectory) {
-                        binding.tvEmptyMsg.visible()
-                        selectFolder.launch()
-                    } else {
-                        viewModel.subDocs.clear()
-                        viewModel.rootDoc = FileDoc.fromFile(file)
-                        upPath()
-                    }
-                }.onFailure {
-                    binding.tvEmptyMsg.visible()
-                    selectFolder.launch()
-                }
-            }
-            .request()
     }
 
     private fun upSort(sort: Int) {
@@ -311,14 +300,7 @@ class ImportBookActivity : BaseImportBookActivity<ImportBookViewModel>(),
 
     override fun startRead(fileDoc: FileDoc) {
         if (!ArchiveUtils.isArchive(fileDoc.name)) {
-            appDb.bookDao.getBookByFileName(fileDoc.name)?.let {
-                val filePath = fileDoc.toString()
-                if (it.bookUrl != filePath) {
-                    it.bookUrl = filePath
-                    appDb.bookDao.insert(it)
-                }
-                startReadBook(it)
-            }
+            LocalBook.getImportedBook(fileDoc)?.let(::startReadBook)
         } else {
             onArchiveFileClick(fileDoc)
         }

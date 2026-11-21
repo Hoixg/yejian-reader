@@ -39,7 +39,6 @@ import io.legado.app.model.webBook.WebBook
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.MD5Utils
 import io.legado.app.utils.NetworkUtils
-import io.legado.app.utils.externalCache
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.CoroutineScope
@@ -147,7 +146,7 @@ object VideoPlay : CoroutineScope by MainScope(){
                 withContext(Main) {
                     player.mapHeadData = analyzeUrl.headerMap
                     val url = analyzeUrl.url
-                    player.setUp(url, false, File(appCtx.externalCache, "exoplayer"), videoTitle)
+                    player.setUp(url, false, File(appCtx.cacheDir, "exoplayer"), videoTitle)
                     if (autoPlay) {
                         player.startPlayLogic()
                     }
@@ -179,7 +178,7 @@ object VideoPlay : CoroutineScope by MainScope(){
                         player.setUp(
                             analyzeUrl.url,
                             false,
-                            File(appCtx.externalCache, "exoplayer"),
+                            File(appCtx.cacheDir, "exoplayer"),
                             rssArticle.title
                         )
                         if (autoPlay) {
@@ -212,7 +211,7 @@ object VideoPlay : CoroutineScope by MainScope(){
                         val playUrl = analyzeUrl.url
                         withContext(Main) {
                             player.mapHeadData = analyzeUrl.headerMap
-                            player.setUp(playUrl, false, File(appCtx.externalCache, "exoplayer"), rssArticle.title)
+                            player.setUp(playUrl, false, File(appCtx.cacheDir, "exoplayer"), rssArticle.title)
                             if (autoPlay) {
                                 player.startPlayLogic()
                             }
@@ -275,7 +274,7 @@ object VideoPlay : CoroutineScope by MainScope(){
                 val playUrl = analyzeUrl.url
                 withContext(Main) {
                     player.mapHeadData = analyzeUrl.headerMap
-                    player.setUp(playUrl, false, File(appCtx.externalCache, "exoplayer"), chapter.title)
+                    player.setUp(playUrl, false, File(appCtx.cacheDir, "exoplayer"), chapter.title)
                     if (autoPlay) {
                         player.startPlayLogic()
                     }

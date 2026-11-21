@@ -290,7 +290,7 @@ fun Context.shareWithQr(
         toastOnUi(R.string.text_too_long_qr_error)
     } else {
         try {
-            val file = File(externalCacheDir, "qr.png")
+            val file = File(cacheDir, "qr.png")
             val fOut = FileOutputStream(file)
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, fOut)
             fOut.flush()
@@ -349,11 +349,8 @@ val Context.sysBattery: Int
         return batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
     }
 
-val Context.externalFiles: File
-    get() = this.getExternalFilesDir(null) ?: this.filesDir
-
-val Context.externalCache: File
-    get() = this.externalCacheDir ?: this.cacheDir
+val Context.appDataDir: File
+    get() = filesDir.getFile("data").createFolderIfNotExist()
 
 fun Context.openUrl(url: String) {
     try {

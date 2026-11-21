@@ -277,17 +277,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             }
         }
 
-    // 书籍保存位置
-    var defaultBookTreeUri: String?
-        get() = appCtx.getPrefString(PreferKey.defaultBookTreeUri)
-        set(value) {
-            if (value.isNullOrEmpty()) {
-                appCtx.removePref(PreferKey.defaultBookTreeUri)
-            } else {
-                appCtx.putPrefString(PreferKey.defaultBookTreeUri, value)
-            }
-        }
-
     val showDiscovery: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.showDiscovery, true)
 
@@ -361,7 +350,7 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         }
 
     var systemTypefaces: Int
-        get() = appCtx.getPrefInt(PreferKey.systemTypefaces)
+        get() = appCtx.getPrefInt(PreferKey.systemTypefaces, 1)
         set(value) {
             appCtx.putPrefInt(PreferKey.systemTypefaces, value)
         }
@@ -444,12 +433,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = appCtx.getPrefString(PreferKey.ttsEngine)
         set(value) {
             appCtx.putPrefString(PreferKey.ttsEngine, value)
-        }
-
-    var webPort: Int
-        get() = appCtx.getPrefInt(PreferKey.webPort, 1122)
-        set(value) {
-            appCtx.putPrefInt(PreferKey.webPort, value)
         }
 
     var tocUiUseReplace: Boolean

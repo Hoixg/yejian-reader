@@ -40,7 +40,6 @@ import io.legado.app.utils.StringUtils
 import io.legado.app.utils.UrlUtil
 import io.legado.app.utils.compress.LibArchiveUtils
 import io.legado.app.utils.createFileReplace
-import io.legado.app.utils.externalCache
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isMainThread
@@ -427,11 +426,8 @@ interface JsExtensions : JsEncodeUtils {
         rhinoContextOrNull?.ensureActive()
         val analyzeUrl = AnalyzeUrl(url, source = getSource(), coroutineContext = context)
         val type = analyzeUrl.type ?: UrlUtil.getSuffix(url)
-        val path = FileUtils.getPath(
-            File(FileUtils.getCachePath()),
-            "${MD5Utils.md5Encode16(url)}.${type}"
-        )
-        val file = File(path)
+        val path = "${MD5Utils.md5Encode16(url)}.${type}"
+        val file = getFile(path)
         file.delete()
         analyzeUrl.getInputStream().use { iStream ->
             file.createFileReplace()
@@ -444,7 +440,7 @@ interface JsExtensions : JsEncodeUtils {
                 throw e
             }
         }
-        return path.substring(FileUtils.getCachePath().length)
+        return File.separator + path
     }
 
 
@@ -463,18 +459,15 @@ interface JsExtensions : JsEncodeUtils {
         rhinoContextOrNull?.ensureActive()
         val type = AnalyzeUrl(url, source = getSource(), coroutineContext = context).type
             ?: return ""
-        val path = FileUtils.getPath(
-            FileUtils.createFolderIfNotExist(FileUtils.getCachePath()),
-            "${MD5Utils.md5Encode16(url)}.${type}"
-        )
-        val file = File(path)
+        val path = "${MD5Utils.md5Encode16(url)}.${type}"
+        val file = getFile(path)
         file.createFileReplace()
         HexUtil.decodeHex(content).let {
             if (it.isNotEmpty()) {
                 file.writeBytes(it)
             }
         }
-        return path.substring(FileUtils.getCachePath().length)
+        return File.separator + path
     }
 
     /**
@@ -699,15 +692,9 @@ interface JsExtensions : JsEncodeUtils {
      * @return File
      */
     fun getFile(path: String): File {
-        val cachePath = appCtx.externalCache.absolutePath
-        val aPath = if (path.startsWith(File.separator)) {
-            cachePath + path
-        } else {
-            cachePath + File.separator + path
-        }
-        val file = File(aPath)
-        val safePath = appCtx.externalCache.parent!!
-        if (!file.canonicalPath.startsWith(safePath)) {
+        val root = File(appCtx.cacheDir, "ruleFiles").apply { mkdirs() }.canonicalFile
+        val file = File(root, path.trimStart('/')).canonicalFile
+        if (!file.path.startsWith(root.path + File.separator)) {
             throw SecurityException("非法路径")
         }
         return file
@@ -788,7 +775,8 @@ interface JsExtensions : JsEncodeUtils {
     fun unArchiveFile(zipPath: String): String {
         if (zipPath.isEmpty()) return ""
         val zipFile = getFile(zipPath)
-        return ArchiveUtils.deCompress(zipFile.absolutePath).let {
+        val output = getFile(ArchiveUtils.TEMP_FOLDER_NAME).apply { mkdirs() }
+        return ArchiveUtils.deCompress(zipFile, output.absolutePath).let {
             ArchiveUtils.TEMP_FOLDER_NAME + File.separator + MD5Utils.md5Encode16(zipFile.name)
         }
     }

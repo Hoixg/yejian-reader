@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import io.legado.app.help.IntentData
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.utils.RealPathUtil
-import io.legado.app.utils.externalFiles
 import io.legado.app.utils.putJson
 import splitties.init.appCtx
 
@@ -46,7 +45,7 @@ class HandleFileContract :
     override fun parseResult(resultCode: Int, intent: Intent?): Result {
         val uri = if (resultCode != RESULT_OK || intent?.data == null ||
             RealPathUtil.getTreePath(intent.data!!)
-                ?.startsWith(appCtx.externalFiles.parent!!) == true
+                ?.startsWith(appCtx.filesDir.absolutePath + "/") == true
         ) {
             null
         } else {

@@ -22,7 +22,7 @@ import io.legado.app.utils.LogUtils
 import io.legado.app.utils.compress.ZipUtils
 import io.legado.app.utils.createFolderIfNotExist
 import io.legado.app.utils.defaultSharedPreferences
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.getFile
 import io.legado.app.utils.getSharedPreferences
 import io.legado.app.utils.isContentScheme
@@ -56,7 +56,7 @@ object Backup {
     val backupPath: String by lazy {
         appCtx.filesDir.getFile("backup").createFolderIfNotExist().absolutePath
     }
-    val zipFilePath = "${appCtx.externalFiles.absolutePath}${File.separator}tmp_backup.zip"
+    val zipFilePath = "${appCtx.appDataDir.absolutePath}${File.separator}tmp_backup.zip"
 
     private const val TAG = "Backup"
 
@@ -112,7 +112,7 @@ object Backup {
                     if (shouldBackup()) {
                         val backupZipFileName = getNowZipFileName()
                         if (!AppWebDav.hasBackUp(backupZipFileName)) {
-                            backup(context, AppConfig.backupPath)
+                            backup(context, null)
                         } else {
                             LocalConfig.lastBackup = System.currentTimeMillis()
                         }
@@ -234,7 +234,7 @@ object Backup {
         if (ZipUtils.zipFiles(paths, zipFilePath)) {
             when {
                 path.isNullOrBlank() -> {
-                    copyBackup(context.getExternalFilesDir(null)!!, backupFileName)
+                    copyBackup(context.appDataDir, backupFileName)
                 }
 
                 path.isContentScheme() -> {
@@ -258,7 +258,7 @@ object Backup {
             if (it.contains(File.separator)) {
                 File(it)
             } else {
-                appCtx.externalFiles.getFile("bg", it)
+                appCtx.appDataDir.getFile("bg", it)
             }
         }.let {
             AppWebDav.upBgs(it.toTypedArray())

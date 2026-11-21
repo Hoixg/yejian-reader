@@ -19,18 +19,18 @@ import io.legado.app.utils.dpToPx
 @ColorInt
 fun Context.getPrimaryTextColor(dark: Boolean): Int {
     return if (dark) {
-        ContextCompat.getColor(this, R.color.md_light_primary_text)
+        ContextCompat.getColor(this, R.color.theme_text_light)
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_primary_text)
+        ContextCompat.getColor(this, R.color.theme_text_dark)
     }
 }
 
 @ColorInt
 fun Context.getSecondaryTextColor(dark: Boolean): Int {
     return if (dark) {
-        ContextCompat.getColor(this, R.color.md_light_secondary)
+        ContextCompat.getColor(this, R.color.theme_secondary_light)
     } else {
-        ContextCompat.getColor(this, R.color.md_dark_primary_text)
+        ContextCompat.getColor(this, R.color.theme_secondary_dark)
     }
 }
 

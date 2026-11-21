@@ -25,7 +25,7 @@ import io.legado.app.utils.FileUtils
 import io.legado.app.utils.RealPathUtil
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.cnCompare
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.list
@@ -132,7 +132,7 @@ class FontSelectDialog : BaseDialogFragment(R.layout.dialog_font_select),
     }
 
     private fun getLocalFonts(): ArrayList<FileDoc> {
-        val path = FileUtils.getPath(requireContext().externalFiles, "font")
+        val path = FileUtils.getPath(requireContext().appDataDir, "font")
         return File(path).listFileDocs {
             it.name.matches(fontRegex)
         }

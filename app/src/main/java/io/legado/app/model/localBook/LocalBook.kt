@@ -14,7 +14,6 @@ import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.exception.EmptyFileException
-import io.legado.app.exception.NoBooksDirException
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.exception.TocEmptyException
 import io.legado.app.help.AppWebDav
@@ -30,7 +29,6 @@ import io.legado.app.help.book.isEpub
 import io.legado.app.help.book.isMobi
 import io.legado.app.help.book.isPdf
 import io.legado.app.help.book.isUmd
-import io.legado.app.help.book.removeLocalUriCache
 import io.legado.app.help.book.simulatedTotalChapterNum
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.webdav.WebDav
@@ -41,13 +39,15 @@ import io.legado.app.utils.FileDoc
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
 import io.legado.app.utils.MD5Utils
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
+import io.legado.app.utils.createFolderIfNotExist
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.getFile
 import io.legado.app.utils.inputStream
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.isDataUrl
+import io.legado.app.utils.openInputStream
 import io.legado.app.utils.printOnDebug
 import kotlinx.coroutines.runBlocking
 import org.apache.commons.text.StringEscapeUtils
@@ -56,7 +56,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
-import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.regex.Pattern
 import androidx.core.net.toUri
@@ -67,6 +67,9 @@ import kotlinx.coroutines.currentCoroutineContext
  * 支持在线文件(txt epub umd 压缩文件 本地文件
  */
 object LocalBook {
+
+    private val booksDirectory: File
+        get() = appCtx.appDataDir.getFile("books").createFolderIfNotExist()
 
     private val nameAuthorPatterns = arrayOf(
         Pattern.compile("(.*?)《([^《》]+)》.*?作者：(.*)"),
@@ -80,7 +83,6 @@ object LocalBook {
         val uri = book.getLocalUri()
         val inputStream = uri.inputStream(appCtx).getOrNull()
             ?: let {
-                book.removeLocalUriCache()
                 val localArchiveUri = book.getArchiveUri()
                 val webDavUrl = book.getRemoteUrl()
                 if (localArchiveUri != null) {
@@ -98,7 +100,6 @@ object LocalBook {
                 }
             }
         if (inputStream != null) return inputStream
-        book.removeLocalUriCache()
         throw FileNotFoundException("${uri.path} 文件不存在")
     }
 
@@ -218,7 +219,7 @@ object LocalBook {
 
     private fun getCoverPath(bookUrl: String): String {
         return FileUtils.getPath(
-            appCtx.externalFiles,
+            appCtx.appDataDir,
             "covers",
             "${MD5Utils.md5Encode16(bookUrl)}.jpg"
         )
@@ -239,13 +240,15 @@ object LocalBook {
      * 导入本地文件
      */
     fun importFile(uri: Uri): Book {
-        val bookUrl: String
-        //updateTime变量不要修改,否则会导致读取不到缓存
-        val (fileName, _, _, updateTime, _) = FileDoc.fromUri(uri, false).apply {
-            if (size == 0L) throw EmptyFileException("Unexpected empty File")
-
-            bookUrl = toString()
+        val source = FileDoc.fromUri(uri, false)
+        val file = importTarget(source)
+        if (source.asFile()?.canonicalFile != file.canonicalFile) {
+            source.openInputStream().getOrThrow().use { writeBookFile(it, file) }
         }
+        if (file.length() == 0L) throw EmptyFileException("Unexpected empty File")
+        val fileName = file.name
+        val bookUrl = FileDoc.fromFile(file).toString()
+        val updateTime = file.lastModified()
         var book = appDb.bookDao.getBook(bookUrl)
         if (book == null) {
             val nameAuthor = analyzeNameAuthor(fileName)
@@ -271,6 +274,19 @@ object LocalBook {
         return book
     }
 
+    fun getImportedBook(source: FileDoc): Book? =
+        appDb.bookDao.getBook(FileDoc.fromFile(importTarget(source)).toString())
+
+    private fun importTarget(source: FileDoc): File =
+        source.asFile()?.takeIf(::isStoredBook) ?: storedFile(source.name, source.toString())
+
+    private fun isStoredBook(file: File): Boolean =
+        file.canonicalPath.startsWith(booksDirectory.canonicalPath + File.separator)
+
+    fun findDownloadedFile(fileName: String): FileDoc? =
+        fileName.takeIf { it.isNotBlank() }?.let { storedFile(it) }
+            ?.takeIf { it.isFile }?.let { FileDoc.fromFile(it) }
+
     fun upBookInfo(book: Book) {
         when {
             book.isEpub -> EpubFile.upBookInfo(book)
@@ -292,13 +308,13 @@ object LocalBook {
             throw NoStackTraceException(appCtx.getString(R.string.unsupport_archivefile_entry))
         }
         return files.map {
-            saveBookFile(FileInputStream(it), saveFileName ?: it.name).let { uri ->
-                importFile(uri).apply {
-                    //附加压缩包名称 以便解压文件被删后再解压
-                    origin = "${BookType.localTag}::${archiveFileDoc.name}"
-                    addType(BookType.archive)
-                    save()
-                }
+            val target = storedFile(saveFileName ?: it.name, "${archiveFileDoc.uri}#${it.name}")
+            val uri = FileInputStream(it).use { stream -> writeBookFile(stream, target) }
+            importFile(uri).apply {
+                //附加压缩包名称 以便解压文件被删后再解压
+                origin = "${BookType.localTag}::${archiveFileDoc.name}"
+                addType(BookType.archive)
+                save()
             }
         }
     }
@@ -391,12 +407,8 @@ object LocalBook {
                 FileUtils.delete(book.coverUrl!!)
             }
             if (deleteOriginal) {
-                if (book.bookUrl.isContentScheme()) {
-                    val uri = book.bookUrl.toUri()
-                    DocumentFile.fromSingleUri(appCtx, uri)?.delete()
-                } else {
-                    FileUtils.delete(book.bookUrl)
-                }
+                book.getLocalUri().takeUnless { it.isContentScheme() }?.path
+                    ?.let(::File)?.takeIf(::isStoredBook)?.delete()
             }
         }
     }
@@ -409,8 +421,6 @@ object LocalBook {
         fileName: String,
         source: BaseSource? = null,
     ): Uri {
-        AppConfig.defaultBookTreeUri
-            ?: throw NoBooksDirException()
         val inputStream = when {
             str.isAbsUrl() -> AnalyzeUrl(
                 str, source = source, callTimeout = 0,
@@ -434,35 +444,27 @@ object LocalBook {
         inputStream: InputStream,
         fileName: String
     ): Uri {
-        inputStream.use {
-            val defaultBookTreeUri = AppConfig.defaultBookTreeUri
-            if (defaultBookTreeUri.isNullOrBlank()) throw NoBooksDirException()
-            val treeUri = defaultBookTreeUri.toUri()
-            return if (treeUri.isContentScheme()) {
-                val treeDoc = DocumentFile.fromTreeUri(appCtx, treeUri)
-                var doc = treeDoc!!.findFile(fileName)
-                if (doc == null) {
-                    doc = treeDoc.createFile(FileUtils.getMimeType(fileName), fileName)
-                        ?: throw SecurityException("请重新设置书籍保存位置\nPermission Denial")
-                }
-                appCtx.contentResolver.openOutputStream(doc.uri)!!.use { oStream ->
-                    it.copyTo(oStream)
-                }
-                doc.uri
-            } else {
-                try {
-                    val treeFile = File(treeUri.path!!)
-                    val file = treeFile.getFile(fileName)
-                    FileOutputStream(file).use { oStream ->
-                        it.copyTo(oStream)
-                    }
-                    Uri.fromFile(file)
-                } catch (e: FileNotFoundException) {
-                    throw SecurityException("请重新设置书籍保存位置\nPermission Denial\n$e").apply {
-                        addSuppressed(e)
-                    }
-                }
-            }
+        return inputStream.use { writeBookFile(it, storedFile(fileName)) }
+    }
+
+    private fun storedFile(fileName: String, sourceKey: String? = null): File {
+        val name = fileName.replace('\\', '/').substringAfterLast('/')
+        require(name.isNotBlank() && name != "." && name != "..") { "Invalid book filename" }
+        val folder = if (sourceKey == null) booksDirectory
+            else booksDirectory.getFile(MD5Utils.md5Encode(sourceKey))
+        return folder.getFile(name)
+    }
+
+    private fun writeBookFile(inputStream: InputStream, file: File): Uri {
+        val directory = requireNotNull(file.parentFile).createFolderIfNotExist()
+        val temp = File.createTempFile(".import-", ".tmp", directory)
+        try {
+            temp.outputStream().use { output -> inputStream.copyTo(output) }
+            if (temp.length() == 0L) throw EmptyFileException("Unexpected empty File")
+            if (!temp.renameTo(file)) throw IOException("Could not save ${file.name}")
+            return Uri.fromFile(file)
+        } finally {
+            temp.delete()
         }
     }
 
@@ -489,8 +491,6 @@ object LocalBook {
         val webDavUrl = localBook.getRemoteUrl()
         if (webDavUrl.isNullOrBlank()) throw NoStackTraceException("Book file is not webDav File")
         try {
-            AppConfig.defaultBookTreeUri
-                ?: throw NoBooksDirException()
             // 兼容旧版链接
             val webdav: WebDav = kotlin.runCatching {
                 WebDav.fromPath(webDavUrl)

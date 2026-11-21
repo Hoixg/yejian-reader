@@ -350,10 +350,10 @@ class ReadBookActivity : BaseReadBookActivity(),
             viewModel.initData(intent)
             justInitData = true
         } else {
-            //web端阅读时，app处于阅读界面，本地记录会覆盖web保存的进度，在此处恢复
-            ReadBook.webBookProgress?.let {
+            // 读取外部 API 写入的进度，避免本地记录将其覆盖。
+            ReadBook.pendingExternalProgress?.let {
                 ReadBook.setProgress(it)
-                ReadBook.webBookProgress = null
+                ReadBook.pendingExternalProgress = null
             }
         }
         upSystemUiVisibility()

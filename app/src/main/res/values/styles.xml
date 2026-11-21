@@ -1,6 +1,6 @@
 <resources>
 
-    //**************************************************************Theme******************************************************************************//
+    <!-- Theme -->
 
     <!-- 亮色主题 -->
     <style name="AppTheme.Light" parent="Base.AppTheme">
@@ -50,7 +50,7 @@
 
     <style name="Spinner" parent="android:Theme.Holo.Light" />
 
-    //**********System Style******************//
+    <!-- System styles -->
 
     <style name="Style.NavigationView" parent="android:Widget">
         <item name="android:listPreferredItemHeightSmall">44dp</item>
@@ -80,9 +80,21 @@
 
     <style name="ToolbarTitle" parent="@style/TextAppearance.Widget.AppCompat.Toolbar.Title">
         <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    //*******************Widget Style**********************************//
+    <style name="Widget.Sigma.BottomNavigation.ActiveIndicator" parent="">
+        <item name="android:width">52dp</item>
+        <item name="android:height">24dp</item>
+        <item name="marginHorizontal">8dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Sigma.Pill</item>
+    </style>
+
+    <style name="ShapeAppearance.Sigma.Pill" parent="">
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Widget styles -->
 
     <style name="Style.Shadow.Top" parent="android:Widget">
         <item name="android:layout_width">match_parent</item>

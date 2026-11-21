@@ -90,7 +90,7 @@ object FileUtils {
     }
 
     fun getCachePath(): String {
-        return appCtx.externalCache.absolutePath
+        return appCtx.cacheDir.absolutePath
     }
 
     fun getSdCardPath(): String {

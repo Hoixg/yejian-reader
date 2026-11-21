@@ -22,7 +22,7 @@ import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.MD5Utils
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.inputStream
 import io.legado.app.utils.putPrefString
@@ -204,7 +204,7 @@ class WelcomeConfigFragment : PreferenceFragment(),
                     appCtx.toastOnUi("下载图片中...")
                     val analyzeUrl = AnalyzeUrl(uri.toString())
                     val url = analyzeUrl.urlNoQuery
-                    var file = requireContext().externalFiles
+                    var file = requireContext().appDataDir
                     val res = okHttpClient.newCallResponse(0) {
                         addHeaders(analyzeUrl.headerMap)
                         url(url)
@@ -239,7 +239,7 @@ class WelcomeConfigFragment : PreferenceFragment(),
         }
         readUri(uri) { fileDoc, inputStream ->
             kotlin.runCatching {
-                var file = requireContext().externalFiles
+                var file = requireContext().appDataDir
                 val suffix = if (fileDoc.name.contains(".9.png", true)) {
                     ".9.png"
                 } else {

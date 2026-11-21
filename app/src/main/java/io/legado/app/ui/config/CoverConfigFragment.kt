@@ -16,7 +16,7 @@ import io.legado.app.model.BookCover
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.MD5Utils
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.inputStream
@@ -170,7 +170,7 @@ class CoverConfigFragment : PreferenceFragment(),
     private fun setCoverFromUri(preferenceKey: String, uri: Uri) {
         readUri(uri) { fileDoc, inputStream ->
             kotlin.runCatching {
-                var file = requireContext().externalFiles
+                var file = requireContext().appDataDir
                 val suffix = if (fileDoc.name.contains(".9.png", true)) {
                     ".9.png"
                 } else {

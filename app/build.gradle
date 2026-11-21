@@ -21,7 +21,10 @@ static def releaseTime() {
 
 def name = "legado"
 def version = "3." + releaseTime()
-def gitCommits = Integer.parseInt('git rev-list HEAD --count'.execute().text.trim())
+def gitCommits = providers.exec {
+    workingDir rootProject.projectDir
+    commandLine 'git', 'rev-list', 'HEAD', '--count'
+}.standardOutput.asText.get().trim().toInteger()
 
 android {
     compileSdk = compile_sdk_version
@@ -262,8 +265,6 @@ dependencies {
     implementation(libs.glide.svg)
 
     //webServer
-    implementation(libs.nanohttpd.nanohttpd)
-    implementation(libs.nanohttpd.websocket)
 
     //二维码
     //noinspection GradleDependency

@@ -21,7 +21,6 @@ import io.legado.app.lib.permission.Permissions
 import io.legado.app.lib.permission.PermissionsCompat
 import io.legado.app.utils.SelectImageContract
 import io.legado.app.utils.checkWrite
-import io.legado.app.utils.externalFiles
 import io.legado.app.utils.getJsonArray
 import io.legado.app.utils.isContentScheme
 import io.legado.app.utils.launch
@@ -253,7 +252,7 @@ class HandleFileActivity :
     }
 
     private fun isExternalStorage(path: File): Boolean {
-        if (path.canonicalPath.startsWith(appCtx.externalFiles.parent!!)) {
+        if (path.canonicalPath.startsWith(appCtx.filesDir.canonicalPath + File.separator)) {
             return false
         }
         try {

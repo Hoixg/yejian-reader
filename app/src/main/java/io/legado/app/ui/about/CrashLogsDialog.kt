@@ -1,7 +1,6 @@
 package io.legado.app.ui.about
 
 import android.app.Application
-import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -18,15 +17,11 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.databinding.DialogRecyclerViewBinding
 import io.legado.app.databinding.Item1lineTextBinding
-import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.FileUtils
-import io.legado.app.utils.delete
-import io.legado.app.utils.find
 import io.legado.app.utils.getFile
-import io.legado.app.utils.list
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
@@ -106,25 +101,12 @@ class CrashLogsDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
 
         fun initData() {
             execute {
-                val list = arrayListOf<FileDoc>()
-                context.externalCacheDir
-                    ?.getFile("crash")
-                    ?.listFiles(FileFilter { it.isFile })
-                    ?.forEach {
-                        list.add(FileDoc.fromFile(it))
-                    }
-                val backupPath = AppConfig.backupPath
-                if (!backupPath.isNullOrEmpty()) {
-                    val uri = Uri.parse(backupPath)
-                    FileDoc.fromUri(uri, true)
-                        .find("crash")
-                        ?.list {
-                            !it.isDir
-                        }?.let {
-                            list.addAll(it)
-                        }
-                }
-                return@execute list.sortedByDescending { it.name }.distinctBy { it.name }
+                context.cacheDir
+                    .getFile("crash")
+                    .listFiles(FileFilter { it.isFile })
+                    .orEmpty()
+                    .sortedByDescending { it.name }
+                    .map { FileDoc.fromFile(it) }
             }.onSuccess {
                 logLiveData.postValue(it)
             }
@@ -142,18 +124,7 @@ class CrashLogsDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
 
         fun clearCrashLog() {
             execute {
-                context.externalCacheDir
-                    ?.getFile("crash")
-                    ?.let {
-                        FileUtils.delete(it, false)
-                    }
-                val backupPath = AppConfig.backupPath
-                if (!backupPath.isNullOrEmpty()) {
-                    val uri = Uri.parse(backupPath)
-                    FileDoc.fromUri(uri, true)
-                        .find("crash")
-                        ?.delete()
-                }
+                FileUtils.delete(context.cacheDir.getFile("crash"), false)
             }.onError {
                 context.toastOnUi(it.localizedMessage)
             }.onFinally {

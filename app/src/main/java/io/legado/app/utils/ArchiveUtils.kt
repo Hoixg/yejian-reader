@@ -15,7 +15,7 @@ object ArchiveUtils {
 
     // 临时目录 下次启动自动删除
     val TEMP_PATH: String by lazy {
-        appCtx.externalCache.getFile(TEMP_FOLDER_NAME).createFolderReplace().absolutePath
+        appCtx.cacheDir.getFile(TEMP_FOLDER_NAME).createFolderReplace().absolutePath
     }
 
     fun deCompress(

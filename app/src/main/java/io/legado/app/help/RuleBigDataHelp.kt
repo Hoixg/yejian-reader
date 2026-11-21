@@ -3,7 +3,7 @@ package io.legado.app.help
 import io.legado.app.data.appDb
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.MD5Utils
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.getFile
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.withContext
@@ -12,7 +12,7 @@ import java.io.File
 
 object RuleBigDataHelp {
 
-    private val ruleDataDir = FileUtils.createFolderIfNotExist(appCtx.externalFiles, "ruleData")
+    private val ruleDataDir = FileUtils.createFolderIfNotExist(appCtx.appDataDir, "ruleData")
     private val bookData = FileUtils.createFolderIfNotExist(ruleDataDir, "book")
     private val rssData = FileUtils.createFolderIfNotExist(ruleDataDir, "rss")
 

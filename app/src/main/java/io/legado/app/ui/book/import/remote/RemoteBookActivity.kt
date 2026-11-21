@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.import.remote
 
 import android.annotation.SuppressLint
-import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -13,17 +12,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.legado.app.R
 import io.legado.app.data.appDb
-import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.backgroundColor
+import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.remote.RemoteBook
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.import.BaseImportBookActivity
 import io.legado.app.ui.widget.SelectActionBar
 import io.legado.app.utils.ArchiveUtils
-import io.legado.app.utils.FileDoc
-import io.legado.app.utils.find
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.showHelp
 import kotlinx.coroutines.delay
@@ -51,10 +48,6 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
             }
         }
         lifecycleScope.launch {
-            if (!setBookStorage()) {
-                finish()
-                return@launch
-            }
             initView()
             initEvent()
             launch {
@@ -67,14 +60,6 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
             }
             viewModel.initData {
                 upPath()
-            }
-        }
-    }
-
-    override fun observeLiveBus() {
-        viewModel.permissionDenialLiveData.observe(this) {
-            localBookTreeSelect.launch {
-                title = getString(R.string.select_book_folder)
             }
         }
     }
@@ -231,9 +216,7 @@ class RemoteBookActivity : BaseImportBookActivity<RemoteBookViewModel>(),
                 startReadBook(it)
             }
         } else {
-            AppConfig.defaultBookTreeUri ?: return
-            val downloadArchiveFileDoc = FileDoc.fromUri(Uri.parse(AppConfig.defaultBookTreeUri), true)
-                .find(downloadFileName)
+            val downloadArchiveFileDoc = LocalBook.findDownloadedFile(downloadFileName)
             if (downloadArchiveFileDoc == null) {
                 showRemoteBookDownloadAlert(remoteBook) {
                     startRead(remoteBook)

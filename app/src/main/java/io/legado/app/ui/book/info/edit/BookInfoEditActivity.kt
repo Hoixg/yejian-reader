@@ -22,7 +22,7 @@ import io.legado.app.ui.book.changecover.ChangeCoverDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.MD5Utils
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.inputStream
 import io.legado.app.utils.readUri
 import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
@@ -158,7 +158,7 @@ class BookInfoEditActivity :
         readUri(uri) { fileDoc, inputStream ->
             runCatching {
                 inputStream.use {
-                    var file = this.externalFiles
+                    var file = this.appDataDir
                     val suffix = if (fileDoc.name.contains(".9.png", true)) {
                         ".9.png"
                     } else {

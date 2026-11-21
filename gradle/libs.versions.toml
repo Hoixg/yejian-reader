@@ -24,7 +24,6 @@ markwon = "4.6.2"
 material = "1.13.0"
 media = "1.7.1"
 danmaku = "0.9.25"
-nanoHttpd = "2.3.1"
 okhttp = "5.3.2"
 preference = "1.2.1"
 quickChineseTransfer = "0.2.17"
@@ -134,8 +133,6 @@ markwon-ext-tables = { module = "io.noties.markwon:ext-tables", version.ref = "m
 markwon-html = { module = "io.noties.markwon:html", version.ref = "markwon" }
 
 
-nanohttpd-nanohttpd = { module = "org.nanohttpd:nanohttpd", version.ref = "nanoHttpd" }
-nanohttpd-websocket = { module = "org.nanohttpd:nanohttpd-websocket", version.ref = "nanoHttpd" }
 
 
 preference-preference = { module = "androidx.preference:preference", version.ref = "preference" }

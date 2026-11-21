@@ -10,7 +10,6 @@ import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
 import io.legado.app.utils.compress.ZipUtils
 import io.legado.app.utils.createFileReplace
-import io.legado.app.utils.externalCache
 import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject
 import kotlinx.coroutines.currentCoroutineContext
@@ -45,7 +44,7 @@ object DirectLinkUpload {
             mContentType = "application/zip"
             mFile = when (file) {
                 is File -> {
-                    val zipFile = File(FileUtils.getPath(appCtx.externalCache, "upload", mFileName))
+                    val zipFile = File(FileUtils.getPath(appCtx.cacheDir, "upload", mFileName))
                     zipFile.createFileReplace()
                     ZipUtils.zipFile(file, zipFile)
                     zipFile

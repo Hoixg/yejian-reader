@@ -2,10 +2,10 @@
   {
     "themeName": "默认",
     "isNightTheme": false,
-    "primaryColor": "#795548",
-    "accentColor": "#E53935",
-    "backgroundColor": "#F5F5F5",
-    "bottomBackground": "#EEEEEE"
+    "primaryColor": "#F3F5FB",
+    "accentColor": "#314DE0",
+    "backgroundColor": "#F8F9FC",
+    "bottomBackground": "#FFFFFF"
   },
   {
     "themeName": "典雅蓝",
@@ -14,6 +14,14 @@
     "accentColor": "#AD1457",
     "backgroundColor": "#F5F5F5",
     "bottomBackground": "#EEEEEE"
+  },
+  {
+    "themeName": "靛蓝夜间",
+    "isNightTheme": true,
+    "primaryColor": "#202635",
+    "accentColor": "#A5B5FF",
+    "backgroundColor": "#151821",
+    "bottomBackground": "#1B202C"
   },
   {
     "themeName": "黑白",

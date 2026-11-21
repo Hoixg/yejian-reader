@@ -1,6 +1,7 @@
 package io.legado.app.lib.theme.view
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -33,14 +34,20 @@ class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
         }
         val textIsDark = ColorUtils.isColorLight(bgColor)
         val textColor = context.getSecondaryTextColor(textIsDark)
+        val accentColor = ThemeStore.accentColor(context)
         val colorStateList = Selector.colorBuild()
             .setDefaultColor(textColor)
-            .setSelectedColor(ThemeStore.accentColor(context))
+            .setSelectedColor(accentColor)
             .create()
         itemIconTintList = colorStateList
         itemTextColor = colorStateList
-        if (AppConfig.isEInkMode || transparentNavBar) {
-            isItemHorizontalTranslationEnabled = false
+        isItemHorizontalTranslationEnabled = false
+        val showIndicator = !AppConfig.isEInkMode && !transparentNavBar
+        isItemActiveIndicatorEnabled = showIndicator
+        if (showIndicator) {
+            itemActiveIndicatorColor =
+                ColorStateList.valueOf(ColorUtils.blendColors(bgColor, accentColor, 0.13f))
+        } else {
             itemBackground = Color.TRANSPARENT.toDrawable()
         }
 

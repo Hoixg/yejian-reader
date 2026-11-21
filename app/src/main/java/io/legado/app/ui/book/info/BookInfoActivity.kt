@@ -79,7 +79,6 @@ import io.legado.app.model.SourceCallBack
 import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
-import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.video.VideoPlayerActivity
 import io.legado.app.ui.widget.dialog.PhotoDialog
@@ -144,11 +143,6 @@ class BookInfoActivity :
             if (!viewModel.inBookshelf) {
                 viewModel.delBook() //进目录会保存book，此时退出目录触发的book删除，不通知书源回调
             }
-        }
-    }
-    private val localBookTreeSelect = registerForActivityResult(HandleFileContract()) {
-        it.uri?.let { treeUri ->
-            AppConfig.defaultBookTreeUri = treeUri.toString()
         }
     }
     private val readBookResult = registerForActivityResult(
@@ -413,14 +407,6 @@ class BookInfoActivity :
     }
 
     override fun observeLiveBus() {
-        viewModel.actionLive.observe(this) {
-            when (it) {
-                "selectBooksDir" -> localBookTreeSelect.launch {
-                    title = getString(R.string.select_book_folder)
-                }
-            }
-        }
-
         observeEvent<Boolean>(EventBus.REFRESH_BOOK_INFO) { //书源js函数触发刷新
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                 refreshBook()

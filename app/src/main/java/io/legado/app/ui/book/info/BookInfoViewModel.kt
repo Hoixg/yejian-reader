@@ -17,7 +17,6 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookSource
-import io.legado.app.exception.NoBooksDirException
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.book.BookHelp
@@ -57,7 +56,6 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
     var bookSource: BookSource? = null
     private var changeSourceCoroutine: Coroutine<*>? = null
     val waitDialogData = MutableLiveData<Boolean>()
-    val actionLive = MutableLiveData<String>()
 
     fun initData(intent: Intent) {
         execute {
@@ -329,14 +327,8 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
             @Suppress("unchecked_cast")
             success?.invoke(it as T)
         }.onError {
-            when (it) {
-                is NoBooksDirException -> actionLive.postValue("selectBooksDir")
-                else -> {
-                    AppLog.put("ImportWebFileError\n${it.localizedMessage}", it)
-                    context.toastOnUi("ImportWebFileError\n${it.localizedMessage}")
-                    webFiles.remove(webFile)
-                }
-            }
+            AppLog.put("ImportWebFileError\n${it.localizedMessage}", it)
+            context.toastOnUi("ImportWebFileError\n${it.localizedMessage}")
         }.onFinally {
             waitDialogData.postValue(false)
         }

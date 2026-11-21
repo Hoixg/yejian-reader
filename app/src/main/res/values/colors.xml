@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_background">#FF1A2F5A</color>
-    <color name="primary">@color/md_light_blue_600</color>
-    <color name="primaryDark">@color/md_light_blue_700</color>
-    <color name="accent">@color/md_pink_800</color>
+    <color name="theme_toolbar_light">#F3F5FB</color>
+    <color name="theme_accent_light">#314DE0</color>
+    <color name="theme_background_light">#F8F9FC</color>
+    <color name="theme_surface_light">#FFFFFF</color>
+    <color name="theme_text_light">#181D2A</color>
+    <color name="theme_secondary_light">#535D72</color>
+    <color name="theme_toolbar_dark">#202635</color>
+    <color name="theme_accent_dark">#A5B5FF</color>
+    <color name="theme_background_dark">#151821</color>
+    <color name="theme_surface_dark">#1B202C</color>
+    <color name="theme_text_dark">#EEF0F8</color>
+    <color name="theme_secondary_dark">#B4BDD1</color>
+
+    <color name="primary">@color/theme_toolbar_light</color>
+    <color name="primaryDark">@color/theme_toolbar_light</color>
+    <color name="accent">@color/theme_accent_light</color>
 
     <color name="disabled">@color/md_light_disabled</color>
 
-    <color name="divider">#66666666</color>
+    <color name="divider">#DCE1EC</color>
 
     <color name="lightBlue_color">#FF578FCC</color>
 
@@ -16,9 +29,9 @@
 
     <color name="night_mask">#00000000</color>
 
-    <color name="background">@color/md_grey_50</color>
-    <color name="background_card">@color/md_grey_100</color>
-    <color name="background_menu">@color/md_grey_200</color>
+    <color name="background">@color/theme_background_light</color>
+    <color name="background_card">#EDF0F8</color>
+    <color name="background_menu">@color/theme_surface_light</color>
     <color name="background_prefs">#7fffffff</color>
 
     <color name="transparent">#00000000</color>
@@ -40,9 +53,9 @@
     <color name="tv_btn_normal_black">#737373</color>
     <color name="tv_btn_press_black">#adadad</color>
 
-    <color name="primaryText">#de000000</color>
-    <color name="secondaryText">#8a000000</color>
-    <color name="tv_text_summary">#8A2C2C2C</color>
+    <color name="primaryText">@color/theme_text_light</color>
+    <color name="secondaryText">@color/theme_secondary_light</color>
+    <color name="tv_text_summary">@color/secondaryText</color>
     <color name="tv_text_book_detail">#dfdfdf</color>
     <color name="menu_color_default">#383838</color>
 
@@ -54,10 +67,10 @@
     <color name="darker_gray">#aaaaaaaa</color>
 
     <!-- 分格线背景色 -->
-    <color name="bg_divider_line">#8fe0e0e0</color>
+    <color name="bg_divider_line">@color/divider</color>
     <!--statusBarBackground-->
     <color name="status_bar_bag">#19000000</color>
-    <color name="navigation_bar_bag">#f4f4f4</color>
+    <color name="navigation_bar_bag">@color/theme_surface_light</color>
 
     <!--base-color-->
     <color name="translucent">#99343434</color>

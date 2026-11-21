@@ -56,7 +56,7 @@ object LogUtils {
 
     private fun createFileHandler(context: Context): FileHandler? {
         try {
-            val root = context.externalCacheDir ?: return null
+            val root = context.cacheDir
             val logFolder = FileUtils.createFolderIfNotExist(root, "logs")
             globalExecutor.execute {
                 val expiredTime = System.currentTimeMillis() - 7.days.inWholeMilliseconds

@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
-import androidx.lifecycle.MutableLiveData
 import io.legado.app.R
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
@@ -59,7 +58,6 @@ import java.io.FileOutputStream
  * 阅读界面数据处理
  */
 class ReadBookViewModel(application: Application) : BaseViewModel(application) {
-    val permissionDenialLiveData = MutableLiveData<Int>()
     var isInitFinish = false
     var searchContentQuery = ""
     var searchResultList: List<SearchResult>? = null
@@ -164,12 +162,13 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
 
     private fun checkLocalBookFileExist(book: Book): Boolean {
         try {
-            LocalBook.getBookInputStream(book)
+            LocalBook.getBookInputStream(book).use { }
             return true
         } catch (e: Throwable) {
-            ReadBook.upMsg("打开本地书籍出错: ${e.localizedMessage}")
             if (e is SecurityException || e is FileNotFoundException) {
-                permissionDenialLiveData.postValue(0)
+                ReadBook.upMsg(context.getString(R.string.reimport_missing_book))
+            } else {
+                ReadBook.upMsg("打开本地书籍出错: ${e.localizedMessage}")
             }
             return false
         }
@@ -214,7 +213,7 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
             }.onFailure {
                 when (it) {
                     is SecurityException, is FileNotFoundException -> {
-                        permissionDenialLiveData.postValue(1)
+                        ReadBook.upMsg(context.getString(R.string.reimport_missing_book))
                     }
 
                     else -> {

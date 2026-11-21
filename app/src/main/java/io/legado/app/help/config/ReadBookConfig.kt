@@ -16,8 +16,7 @@ import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
 import io.legado.app.utils.compress.ZipUtils
 import io.legado.app.utils.createFolderReplace
-import io.legado.app.utils.externalCache
-import io.legado.app.utils.externalFiles
+import io.legado.app.utils.appDataDir
 import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.getCompatColor
@@ -177,13 +176,13 @@ object ReadBookConfig {
                 }
             }
         }
-        appCtx.externalFiles.getFile("bg").listFiles()?.forEach {
+        appCtx.appDataDir.getFile("bg").listFiles()?.forEach {
             if (!bgs.contains(it.absolutePath)) {
                 it.delete()
             }
         }
-        FileUtils.delete(appCtx.externalCache.getFile("readConfig"))
-        val configZipPath = FileUtils.getPath(appCtx.externalCache, "readConfig.zip")
+        FileUtils.delete(appCtx.cacheDir.getFile("readConfig"))
+        val configZipPath = FileUtils.getPath(appCtx.cacheDir, "readConfig.zip")
         FileUtils.delete(configZipPath)
     }
 
@@ -465,11 +464,11 @@ object ReadBookConfig {
     }
 
     fun import(byteArray: ByteArray): Config {
-        val configZipPath = FileUtils.getPath(appCtx.externalCache, "readConfig.zip")
+        val configZipPath = FileUtils.getPath(appCtx.cacheDir, "readConfig.zip")
         FileUtils.delete(configZipPath)
         val zipFile = FileUtils.createFileIfNotExist(configZipPath)
         zipFile.writeBytes(byteArray)
-        val configDir = appCtx.externalCache.getFile("readConfig")
+        val configDir = appCtx.cacheDir.getFile("readConfig")
         configDir.createFolderReplace()
         ZipUtils.unZipToPath(zipFile, configDir)
         val configFile = configDir.getFile(configFileName)
@@ -477,7 +476,7 @@ object ReadBookConfig {
         if (config.textFont.isNotEmpty()) {
             val fontName = config.textFont
             val fontPath =
-                FileUtils.getPath(appCtx.externalFiles, "font", fontName)
+                FileUtils.getPath(appCtx.appDataDir, "font", fontName)
             val fontFile = configDir.getFile(fontName)
             if (fontFile.exists()) {
                 if (!FileUtils.exist(fontPath)) {
@@ -491,7 +490,7 @@ object ReadBookConfig {
         if (config.bgType == 2) {
             val bgName = FileUtils.getName(config.bgStr)
             config.bgStr = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
+            val bgPath = FileUtils.getPath(appCtx.appDataDir, "bg", bgName)
             if (!FileUtils.exist(bgPath)) {
                 val bgFile = configDir.getFile(bgName)
                 if (bgFile.exists()) {
@@ -505,7 +504,7 @@ object ReadBookConfig {
         if (config.bgTypeNight == 2) {
             val bgName = FileUtils.getName(config.bgStrNight)
             config.bgStrNight = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
+            val bgPath = FileUtils.getPath(appCtx.appDataDir, "bg", bgName)
             if (!FileUtils.exist(bgPath)) {
                 val bgFile = configDir.getFile(bgName)
                 if (bgFile.exists()) {
@@ -519,7 +518,7 @@ object ReadBookConfig {
         if (config.bgTypeEInk == 2) {
             val bgName = FileUtils.getName(config.bgStrEInk)
             config.bgStrEInk = bgName
-            val bgPath = FileUtils.getPath(appCtx.externalFiles, "bg", bgName)
+            val bgPath = FileUtils.getPath(appCtx.appDataDir, "bg", bgName)
             if (!FileUtils.exist(bgPath)) {
                 val bgFile = configDir.getFile(bgName)
                 if (bgFile.exists()) {
@@ -777,7 +776,7 @@ object ReadBookConfig {
                     else -> {
                         val path = curBgStr.let {
                             if (it.contains(File.separator)) it
-                            else FileUtils.getPath(appCtx.externalFiles, "bg", it)
+                            else FileUtils.getPath(appCtx.appDataDir, "bg", it)
                         }
                         if (isNineBgImg) {
                             BitmapUtils.decodeNinePatchDrawable(path)
@@ -814,7 +813,7 @@ object ReadBookConfig {
             val path = if (bgStr.contains(File.separator)) {
                 bgStr
             } else {
-                FileUtils.getPath(appCtx.externalFiles, "bg", bgStr)
+                FileUtils.getPath(appCtx.appDataDir, "bg", bgStr)
             }
             return path
         }
