@@ -2,6 +2,11 @@ name: Release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      optimize_apk:
+        description: 'Run R8 and resource shrinking for a smaller APK'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +30,7 @@ jobs:
 
       - name: Build signed Release APK
         env:
+          ORG_GRADLE_PROJECT_optimizeReleaseApk: ${{ inputs.optimize_apk }}
           RELEASE_KEY_STORE: ${{ secrets.RELEASE_KEY_STORE }}
           ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
@@ -48,8 +54,8 @@ jobs:
         run: |
           shopt -s nullglob
           apks=( *.apk )
-          if (( ${#apks[@]} == 0 )); then
-            echo 'Release APK missing'
+          if (( ${#apks[@]} != 1 )); then
+            echo "Expected one Release APK, found ${#apks[@]}"
             exit 1
           fi
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
@@ -61,6 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: yejian-release
+          compression-level: 0
           path: |
             app/build/outputs/apk/app/release/*.apk
             app/build/outputs/apk/app/release/SHA256SUMS.txt

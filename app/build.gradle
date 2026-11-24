@@ -21,6 +21,9 @@ static def releaseTime() {
 
 def name = "legado"
 def version = "3." + releaseTime()
+def optimizeReleaseApk = providers.gradleProperty("optimizeReleaseApk")
+        .map { it.toBoolean() }
+        .getOrElse(true)
 def gitCommits = providers.exec {
     workingDir rootProject.projectDir
     commandLine 'git', 'rev-list', 'HEAD', '--count'
@@ -89,8 +92,8 @@ android {
                 manifestPlaceholders.put("app_name", "@string/app_name")
             }
 
-            minifyEnabled true
-            shrinkResources = true
+            minifyEnabled optimizeReleaseApk
+            shrinkResources = optimizeReleaseApk
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'cronet-proguard-rules.pro'
         }
         debug {
