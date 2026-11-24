@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="@color/background">
 
     <io.legado.app.ui.widget.TitleBar
         android:id="@+id/title_bar"
@@ -25,10 +25,11 @@
             android:id="@+id/rv_bookshelf"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:clipToPadding="false"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="12dp"
             tools:listitem="@layout/item_bookshelf_list" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
@@ -40,6 +41,10 @@
         android:layout_gravity="center"
         android:layout_margin="16dp"
         android:gravity="center"
+        android:drawableTop="@drawable/ic_bottom_books"
+        android:drawablePadding="10dp"
+        android:textColor="@color/secondaryText"
+        android:textSize="15sp"
         android:text="@string/bookshelf_empty"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@+id/title_bar"

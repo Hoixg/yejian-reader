@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_reading_tools">阅读工具</string>
+    <string name="library_manage_subscriptions">管理订阅源</string>
+    <string name="library_no_matching_sources">没有找到匹配的来源</string>
+    <string name="library_no_discovery_sources">还没有可用的发现书源</string>
+    <string name="library_no_subscriptions">还没有订阅源</string>
+    <string name="library_current_chapter">当前章节：%s</string>
+</resources>

@@ -19,6 +19,7 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
@@ -60,10 +61,7 @@ import io.legado.app.help.webView.WebViewPool
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.getPrimaryTextColor
-import io.legado.app.model.BookCover
 import io.legado.app.model.remote.RemoteBookWebDav
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.audio.AudioPlayActivity
@@ -84,7 +82,6 @@ import io.legado.app.ui.video.VideoPlayerActivity
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.dialog.VariableDialog
 import io.legado.app.ui.widget.dialog.WaitDialog
-import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.GSON
@@ -184,16 +181,19 @@ class BookInfoActivity :
     private var chapterChanged = false
     private val waitDialog by lazy { WaitDialog(this) }
     private var editMenuItem: MenuItem? = null
+    private var removeBookMenuItem: MenuItem? = null
     private var menuCustomBtn: MenuItem? = null
     private val book get() = viewModel.getBook(false)
 
     override val binding by viewBinding(ActivityBookInfoBinding::inflate)
+    private val summary get() = binding.bookSummary
     override val viewModel by viewModels<BookInfoViewModel>()
     private var initIntroView = false
     private val introTextView by lazy {
         initIntroView = true
         val inflater = LayoutInflater.from(this)
         val view = inflater.inflate(R.layout.view_book_intro, binding.tvIntroContainer, false) as ScrollTextView
+        view.text = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             view.revealOnFocusHint = false
         }
@@ -228,15 +228,10 @@ class BookInfoActivity :
 
     @SuppressLint("PrivateResource")
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        binding.titleBar.setBackgroundResource(R.color.transparent)
-        binding.refreshLayout?.setColorSchemeColors(accentColor)
-        binding.arcView?.setBgColor(backgroundColor)
-        binding.llInfo.setBackgroundColor(backgroundColor)
-        binding.ivCoverC.setCardBackgroundColor(backgroundColor)
+        binding.refreshLayout.setColorSchemeColors(accentColor)
         binding.flAction.setBackgroundColor(bottomBackground)
         binding.vwBg.applyNavigationBarPadding()
-        binding.tvShelf.setTextColor(getPrimaryTextColor(ColorUtils.isColorLight(bottomBackground)))
-        binding.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
+        summary.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
         viewModel.bookData.observe(this) { showBook(it) }
         viewModel.chapterListData.observe(this) { upLoading(false, it) }
         viewModel.waitDialogData.observe(this) { upWaitDialogStatus(it) }
@@ -246,7 +241,10 @@ class BookInfoActivity :
 
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.book_info, menu)
-        editMenuItem = menu.findItem(R.id.menu_edit)
+        editMenuItem = menu.findItem(R.id.menu_edit).also { it.isVisible = viewModel.inBookshelf }
+        removeBookMenuItem = menu.findItem(R.id.menu_remove_book_from_shelf).also {
+            it.isVisible = viewModel.inBookshelf
+        }
         menuCustomBtn = menu.findItem(R.id.menu_custom_btn).also {
             it.isVisible = viewModel.hasCustomBtn
         }
@@ -390,6 +388,7 @@ class BookInfoActivity :
             }
 
             R.id.menu_delete_alert -> LocalConfig.bookInfoDeleteAlert = !item.isChecked
+            R.id.menu_remove_book_from_shelf -> if (viewModel.inBookshelf) deleteBook()
             R.id.menu_upload -> {
                 viewModel.getBook()?.let { book ->
                     book.getRemoteUrl()?.let {
@@ -467,23 +466,25 @@ class BookInfoActivity :
         }
     }
 
-    private fun showBook(book: Book) = binding.run {
-        showCover(book)
+    private fun showBook(book: Book) = summary.run {
+        ivCover.load(book, false)
         tvName.text = book.name
-        tvAuthor.text = getString(R.string.author_show, book.getRealAuthor())
+        val author = book.getRealAuthor()
+        tvAuthor.text = author
+        tvAuthor.isVisible = author.isNotBlank()
         tvOrigin.text = getString(R.string.origin_show, book.originName)
-        tvLasted.text = getString(R.string.lasted_show, book.latestChapterTitle)
+        llToc.isVisible = !book.isWebFile
+        setLatestChapter(if (book.isWebFile) "下载中..." else book.latestChapterTitle)
         showBookIntro(book)
-        if (book.isWebFile) {
-            llToc.gone()
-            tvLasted.text = getString(R.string.lasted_show, "下载中...")
-        } else {
-            llToc.visible()
-        }
         menuCustomBtn?.isVisible = viewModel.hasCustomBtn
         upTvBookshelf()
         upKinds(book)
         upGroup(book.group)
+    }
+
+    private fun setLatestChapter(title: String?) {
+        summary.latestRow.isVisible = !title.isNullOrBlank()
+        summary.tvLasted.text = title?.let { getString(R.string.lasted_show, it) }
     }
 
     inner class CustomWebViewClient : WebViewClient() {
@@ -527,10 +528,17 @@ class BookInfoActivity :
 
     private fun showBookIntro(book: Book) {
         val intro = book.getDisplayIntro()
-        if (intro?.startsWith("<useweb>") == true) {
+        binding.introSection.isVisible = !intro.isNullOrBlank()
+        if (intro.isNullOrBlank()) {
+            binding.tvIntroContainer.removeAllViews()
+            destroyWeb()
+            initIntroView = false
+            return
+        }
+        if (intro.startsWith("<useweb>")) {
             val lastIndex = intro.lastIndexOf("<")
             if (lastIndex < 8) {
-                introTextView.text = intro
+                attachTextIntro().text = intro
                 return
             }
             val html = intro.substring(8, lastIndex)
@@ -560,15 +568,7 @@ class BookInfoActivity :
             webView.loadDataWithBaseURL(bookUrl, html, "text/html", "utf-8", bookUrl)
             return
         }
-        if (!initIntroView || pooledWebView != null) {
-            destroyWeb()
-            binding.tvIntroContainer.removeAllViews()
-            binding.tvIntroContainer.addView(introTextView)
-        }
-        if (intro.isNullOrBlank()) {
-            return
-        }
-        val tvIntro = introTextView
+        val tvIntro = attachTextIntro()
         if (intro.startsWith("<usehtml>")) {
             val lastIndex = intro.lastIndexOf("<")
             if (lastIndex < 9) {
@@ -630,7 +630,18 @@ class BookInfoActivity :
         }
     }
 
-    private fun upKinds(book: Book) = binding.run {
+    private fun attachTextIntro(): ScrollTextView {
+        val view = introTextView
+        if (view.parent !== binding.tvIntroContainer) {
+            binding.tvIntroContainer.removeAllViews()
+            destroyWeb()
+            binding.tvIntroContainer.addView(view)
+        }
+        initIntroView = true
+        return view
+    }
+
+    private fun upKinds(book: Book) = summary.run {
         lifecycleScope.launch {
             var kinds = book.getKindList()
             if (book.isLocal) {
@@ -681,70 +692,65 @@ class BookInfoActivity :
         }
     }
 
-    private fun showCover(book: Book) {
-        binding.ivCover.load(book, false) {
-            if (!AppConfig.isEInkMode) {
-                BookCover.loadBlur(this, book.getDisplayCover(), false, book.origin)
-                    .into(binding.bgBook)
-            }
-        }
-    }
-
     private fun upLoading(isLoading: Boolean, chapterList: List<BookChapter>? = null) {
         when {
             isLoading -> {
-                binding.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
+                summary.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
             }
 
             chapterList.isNullOrEmpty() -> {
-                binding.tvToc.text = getString(
+                summary.tvToc.text = getString(
                     R.string.toc_s,
                     getString(R.string.error_load_toc)
                 )
-                binding.tvLasted.text = getString(R.string.lasted_show, book?.latestChapterTitle)
+                setLatestChapter(book?.latestChapterTitle)
             }
 
             else -> {
                 book?.let {
-                    binding.tvToc.text = getString(R.string.toc_s, it.durChapterTitle)
-                    binding.tvLasted.text = getString(R.string.lasted_show, it.latestChapterTitle)
+                    val currentChapter = it.durChapterTitle?.takeIf(String::isNotBlank)
+                        ?: chapterList.getOrNull(it.durChapterIndex)?.title
+                    summary.tvToc.text = currentChapter
+                        ?.let { title -> getString(R.string.library_current_chapter, title) }
+                        ?: getString(R.string.chapter_list)
+                    setLatestChapter(it.latestChapterTitle)
                 }
             }
         }
     }
 
     private fun upTvBookshelf() {
-        if (viewModel.inBookshelf) {
-            binding.tvShelf.text = getString(R.string.remove_from_bookshelf)
-        } else {
-            binding.tvShelf.text = getString(R.string.add_to_bookshelf)
-        }
-        editMenuItem?.isVisible = viewModel.inBookshelf
+        val inBookshelf = viewModel.inBookshelf
+        binding.tvShelf.isVisible = !inBookshelf || book?.isWebFile != true
+        binding.tvShelf.setText(if (inBookshelf) R.string.chapter_list else R.string.add_to_bookshelf)
+        summary.tvTocView.isVisible = !inBookshelf
+        editMenuItem?.isVisible = inBookshelf
+        removeBookMenuItem?.isVisible = inBookshelf
     }
 
     private fun upGroup(groupId: Long) {
         viewModel.loadGroup(groupId) {
             if (it.isNullOrEmpty()) {
-                binding.tvGroup.text = if (book?.isLocal == true) {
+                summary.tvGroup.text = if (book?.isLocal == true) {
                     getString(R.string.group_s, getString(R.string.local_no_group))
                 } else {
                     getString(R.string.group_s, getString(R.string.no_group))
                 }
             } else {
-                binding.tvGroup.text = getString(R.string.group_s, it)
+                summary.tvGroup.text = getString(R.string.group_s, it)
             }
         }
     }
 
     private fun initViewEvent() = binding.run {
-        ivCover.setOnClickListener {
+        summary.ivCover.setOnClickListener {
             viewModel.getBook()?.let {
                 showDialogFragment(
                     ChangeCoverDialog(it.name, it.author)
                 )
             }
         }
-        ivCover.setOnLongClickListener {
+        summary.ivCover.setOnLongClickListener {
             viewModel.getBook()?.getDisplayCover()?.let { path ->
                 showDialogFragment(PhotoDialog(path, isBook = true))
             }
@@ -763,20 +769,14 @@ class BookInfoActivity :
         }
         tvShelf.setOnClickListener {
             viewModel.getBook()?.let { book ->
-                if (viewModel.inBookshelf) {
-                    deleteBook()
-                } else {
-                    if (book.isWebFile) {
-                        showWebFileDownloadAlert()
-                    } else {
-                        viewModel.addToBookshelf {
-                            upTvBookshelf()
-                        }
-                    }
+                when {
+                    viewModel.inBookshelf -> openTocFromInfo()
+                    book.isWebFile -> showWebFileDownloadAlert()
+                    else -> viewModel.addToBookshelf { upTvBookshelf() }
                 }
             }
         }
-        tvOrigin.setOnClickListener {
+        summary.tvOrigin.setOnClickListener {
             viewModel.getBook()?.let { book ->
                 if (book.isLocal) return@let
                 if (!appDb.bookSourceDao.has(book.origin)) {
@@ -788,36 +788,20 @@ class BookInfoActivity :
                 }
             }
         }
-        tvChangeSource.setOnClickListener {
+        summary.tvChangeSource.setOnClickListener {
             viewModel.getBook()?.let { book ->
                 showDialogFragment(ChangeBookSourceDialog(book.name, book.author))
             }
         }
-        tvTocView.setOnClickListener {
-            if (viewModel.chapterListData.value.isNullOrEmpty()) {
-                toastOnUi(R.string.chapter_list_empty)
-                return@setOnClickListener
-            }
-            viewModel.getBook()?.let { book ->
-                if (!viewModel.inBookshelf) {
-                    viewModel.saveBook(book) { //点击目录会保存book
-                        viewModel.saveChapterList {
-                            openChapterList()
-                        }
-                    }
-                } else {
-                    openChapterList()
-                }
-            }
-        }
-        tvChangeGroup.setOnClickListener {
+        summary.tvTocView.setOnClickListener { openTocFromInfo() }
+        summary.tvChangeGroup.setOnClickListener {
             viewModel.getBook()?.let {
                 showDialogFragment(
                     GroupSelectDialog(it.group)
                 )
             }
         }
-        tvAuthor.setOnClickListener {
+        summary.tvAuthor.setOnClickListener {
             viewModel.getBook(false)?.let { book ->
                 SourceCallBack.callBackBtn(
                     this@BookInfoActivity,
@@ -831,7 +815,7 @@ class BookInfoActivity :
                 }
             }
         }
-        tvAuthor.setOnLongClickListener {
+        summary.tvAuthor.setOnLongClickListener {
             viewModel.getBook(false)?.let { book ->
                 SourceCallBack.callBackBtn(
                     this@BookInfoActivity,
@@ -846,7 +830,7 @@ class BookInfoActivity :
             }
             true
         }
-        tvName.setOnClickListener {
+        summary.tvName.setOnClickListener {
             viewModel.getBook(false)?.let { book ->
                 SourceCallBack.callBackBtn(
                     this@BookInfoActivity,
@@ -860,7 +844,7 @@ class BookInfoActivity :
                 }
             }
         }
-        tvName.setOnLongClickListener {
+        summary.tvName.setOnLongClickListener {
             viewModel.getBook(false)?.let { book ->
                 SourceCallBack.callBackBtn(
                     this@BookInfoActivity,
@@ -875,9 +859,25 @@ class BookInfoActivity :
             }
             true
         }
-        refreshLayout?.setOnRefreshListener {
+        refreshLayout.setOnRefreshListener {
             refreshLayout.isRefreshing = false
             refreshBook()
+        }
+    }
+
+    private fun openTocFromInfo() {
+        if (viewModel.chapterListData.value.isNullOrEmpty()) {
+            toastOnUi(R.string.chapter_list_empty)
+            return
+        }
+        viewModel.getBook()?.let { book ->
+            if (viewModel.inBookshelf) {
+                openChapterList()
+            } else {
+                viewModel.saveBook(book) {
+                    viewModel.saveChapterList { openChapterList() }
+                }
+            }
         }
     }
 
@@ -1102,7 +1102,7 @@ class BookInfoActivity :
     override fun coverChangeTo(coverUrl: String) {
         viewModel.bookData.value?.let { book ->
             book.customCoverUrl = coverUrl
-            showCover(book)
+            summary.ivCover.load(book, false)
             if (viewModel.inBookshelf) {
                 viewModel.saveBook(book)
             }

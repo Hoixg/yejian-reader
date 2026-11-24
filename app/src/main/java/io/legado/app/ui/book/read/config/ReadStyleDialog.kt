@@ -1,12 +1,17 @@
 package io.legado.app.ui.book.read.config
 
 import android.content.DialogInterface
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.core.view.get
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.github.liuyueyi.quick.transfer.constants.TransType
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
@@ -17,21 +22,17 @@ import io.legado.app.databinding.DialogReadBookStyleBinding
 import io.legado.app.databinding.ItemReadStyleBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
-import io.legado.app.lib.dialogs.selector
+import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.font.FontSelectDialog
 import io.legado.app.utils.ChineseUtils
-import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.dpToPx
-import io.legado.app.utils.getIndexById
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
-import splitties.views.onLongClick
 
 class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     FontSelectDialog.CallBack {
@@ -39,12 +40,23 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     private val binding by viewBinding(DialogReadBookStyleBinding::bind)
     private val callBack get() = activity as? ReadBookActivity
     private lateinit var styleAdapter: StyleAdapter
+    private val pageTurnModes by lazy {
+        arrayOf(
+            getString(R.string.page_anim_cover),
+            getString(R.string.page_anim_slide),
+            getString(R.string.page_anim_simulation),
+            getString(R.string.page_anim_scroll),
+            getString(R.string.page_anim_none)
+        )
+    }
+    private val fontWeights by lazy { resources.getStringArray(R.array.text_font_weight) }
+    private val indents by lazy { resources.getStringArray(R.array.indent) }
 
     override fun onStart() {
         super.onStart()
         dialog?.window?.run {
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setBackgroundDrawableResource(R.color.background)
+            setBackgroundDrawableResource(R.color.background_menu)
             decorView.setPadding(0, 0, 0, 0)
             val attr = attributes
             attr.dimAmount = 0.0f
@@ -54,10 +66,15 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) = binding.run {
         (activity as ReadBookActivity).bottomDialog++
+        initReaderSettingsHeader(panelHeader, R.string.reader_settings)
+        settingsTabs.setOnCheckedChangeListener { _, checkedId -> showTab(checkedId) }
+        showTab(settingsTabs.checkedRadioButtonId)
         initView()
-        initData()
+        shareLayout.isChecked = ReadBookConfig.shareLayout
+        upView()
+        styleAdapter.setItems(ReadBookConfig.configList)
         initViewEvent()
     }
 
@@ -68,134 +85,178 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     }
 
     private fun initView() = binding.run {
-        val bg = requireContext().bottomBackground
-        val isLight = ColorUtils.isColorLight(bg)
-        val textColor = requireContext().getPrimaryTextColor(isLight)
-        rootView.setBackgroundColor(bg)
-        tvPageAnim.setTextColor(textColor)
-        tvBgTs.setTextColor(textColor)
-        tvShareLayout.setTextColor(textColor)
-        dsbTextSize.valueFormat = {
-            (it + 5).toString()
-        }
-        dsbTextLetterSpacing.valueFormat = {
-            ((it - 50) / 100f).toString()
-        }
-        dsbLineSize.valueFormat = { ((it - 10) / 10f).toString() }
-        dsbParagraphSpacing.valueFormat = { (it / 10f).toString() }
+        rootView.setBackgroundColor(requireContext().bottomBackground)
+        letterSpacing.valueFormat = { ((it - 50) / 100f).toString() }
+        paragraphSpacing.valueFormat = { (it / 10f).toString() }
         styleAdapter = StyleAdapter()
-        rvStyle.adapter = styleAdapter
-        styleAdapter.addFooterView {
-            ItemReadStyleBinding.inflate(layoutInflater, it, false).apply {
-                ivStyle.setPadding(6.dpToPx(), 6.dpToPx(), 6.dpToPx(), 6.dpToPx())
-                ivStyle.setText(null)
-                ivStyle.setColorFilter(textColor)
-                ivStyle.borderColor = textColor
-                ivStyle.setImageResource(R.drawable.ic_add)
+        styleAdapter.addFooterView { parent ->
+            ItemReadStyleBinding.inflate(layoutInflater, parent, false).apply {
+                name.setText(R.string.reader_add_colors)
+                name.setTextColor(requireContext().accentColor)
+                preview.setImageResource(R.drawable.ic_add)
+                preview.imageTintList = ColorStateList.valueOf(requireContext().accentColor)
+                preview.scaleType = ImageView.ScaleType.CENTER
+                preview.setPadding(0, 0, 0, 16.dpToPx())
                 root.setOnClickListener {
                     ReadBookConfig.configList.add(ReadBookConfig.Config())
                     showBgTextConfig(ReadBookConfig.configList.lastIndex)
                 }
             }
         }
-    }
-
-    private fun initData() {
-        binding.cbShareLayout.isChecked = ReadBookConfig.shareLayout
-        upView()
-        styleAdapter.setItems(ReadBookConfig.configList)
+        rvStyle.adapter = styleAdapter
+        if (ReadBookConfig.styleSelect in ReadBookConfig.configList.indices) {
+            rvStyle.scrollToPosition(ReadBookConfig.styleSelect)
+        }
     }
 
     private fun initViewEvent() = binding.run {
-        chineseConverter.onChanged {
-            ChineseUtils.unLoad(*TransType.entries.toTypedArray())
-            postEvent(EventBus.UP_CONFIG, arrayListOf(5))
+        editPalette.setOnClickListener {
+            showBgTextConfig(ReadBookConfig.styleSelect.coerceAtLeast(0))
         }
-        textFontWeightConverter.onChanged {
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
+        pageTurn.setOnClickListener {
+            choose(R.string.reader_page_turn, pageTurnModes, ReadBook.pageAnim()) { index ->
+                ReadBook.book?.setPageAnim(-1)
+                ReadBookConfig.pageAnim = index
+                pageTurnValue.text = pageTurnModes[index]
+                callBack?.upPageAnim()
+                ReadBook.loadContent(false)
+            }
         }
-        tvTextFont.setOnClickListener {
-            showDialogFragment<FontSelectDialog>()
+        textSizeDecrease.setOnClickListener { changeTextSize(-1) }
+        textSizeIncrease.setOnClickListener { changeTextSize(1) }
+        lineSpacingDecrease.setOnClickListener { changeLineSpacing(-1) }
+        lineSpacingIncrease.setOnClickListener { changeLineSpacing(1) }
+        textFont.setOnClickListener { showDialogFragment<FontSelectDialog>() }
+        fontWeight.setOnClickListener {
+            choose(R.string.reader_font_weight, fontWeights, ReadBookConfig.textBold) { index ->
+                ReadBookConfig.textBold = index
+                fontWeightValue.text = fontWeights[index]
+                postEvent(EventBus.UP_CONFIG, arrayListOf(8, 9, 6))
+            }
         }
-        tvTextIndent.setOnClickListener {
-            context?.selector(
-                title = getString(R.string.text_indent),
-                items = resources.getStringArray(R.array.indent).toList()
-            ) { _, index ->
+        chineseConverter.setOnClickListener {
+            choose(
+                R.string.chinese_converter, resources.getStringArray(R.array.chinese_mode),
+                AppConfig.chineseConverterType
+            ) { index ->
+                AppConfig.chineseConverterType = index
+                ChineseUtils.unLoad(*TransType.entries.toTypedArray())
+                postEvent(EventBus.UP_CONFIG, arrayListOf(5))
+            }
+        }
+        textIndent.setOnClickListener {
+            choose(R.string.text_indent, indents, ReadBookConfig.paragraphIndent.length) { index ->
                 ReadBookConfig.paragraphIndent = "　".repeat(index)
+                textIndentValue.text = indents[index]
                 postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
             }
         }
-        tvPadding.setOnClickListener {
+        padding.setOnClickListener {
             dismissAllowingStateLoss()
             callBack?.showPaddingConfig()
         }
-        tvTip.setOnClickListener {
+        pageInformation.setOnClickListener {
             TipConfigDialog().show(childFragmentManager, "tipConfigDialog")
         }
-        rgPageAnim.setOnCheckedChangeListener { _, checkedId ->
-            ReadBook.book?.setPageAnim(-1)
-            ReadBookConfig.pageAnim = binding.rgPageAnim.getIndexById(checkedId)
-            callBack?.upPageAnim()
-            ReadBook.loadContent(false)
-        }
-        cbShareLayout.onCheckedChangeListener = { _, isChecked ->
-            ReadBookConfig.shareLayout = isChecked
+        shareLayout.setOnCheckedChangeListener { _, checked ->
+            val previousMode = ReadBook.pageAnim()
+            ReadBookConfig.shareLayout = checked
             upView()
-            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
+            updateReadingStyle(previousMode)
         }
-        dsbTextSize.onChanged = {
-            ReadBookConfig.textSize = it + 5
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-        dsbTextLetterSpacing.onChanged = {
+        letterSpacing.onChanged = {
             ReadBookConfig.letterSpacing = (it - 50) / 100f
             postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
         }
-        dsbLineSize.onChanged = {
-            ReadBookConfig.lineSpacingExtra = it
-            postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
-        }
-        dsbParagraphSpacing.onChanged = {
+        paragraphSpacing.onChanged = {
             ReadBookConfig.paragraphSpacing = it
             postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
         }
     }
 
-    private fun changeBgTextConfig(index: Int) {
-        val oldIndex = ReadBookConfig.styleSelect
-        if (index != oldIndex) {
-            ReadBookConfig.styleSelect = index
-            upView()
-            styleAdapter.notifyItemChanged(oldIndex)
-            styleAdapter.notifyItemChanged(index)
-            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
-            if (AppConfig.readBarStyleFollowPage) {
-                postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
+    private fun showTab(checkedId: Int) = binding.run {
+        typePanel.isVisible = checkedId == R.id.tab_type
+        colorsPanel.isVisible = checkedId == R.id.tab_colors
+        pagePanel.isVisible = checkedId == R.id.tab_page
+        panelScroll.scrollTo(0, 0)
+    }
+
+    private fun choose(title: Int, items: Array<String>, selection: Int, onSelect: (Int) -> Unit) {
+        requireContext().alert(titleResource = title) {
+            singleChoiceItems(items, selection) { dialog, index ->
+                dialog.dismiss()
+                onSelect(index)
             }
         }
     }
 
-    private fun showBgTextConfig(index: Int): Boolean {
-        dismissAllowingStateLoss()
+    private fun changeTextSize(step: Int) {
+        ReadBookConfig.textSize = (ReadBookConfig.textSize.coerceIn(5, 50) + step).coerceIn(5, 50)
+        updateSteppers()
+        postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
+    }
+
+    private fun changeLineSpacing(step: Int) {
+        ReadBookConfig.lineSpacingExtra =
+            (ReadBookConfig.lineSpacingExtra.coerceIn(0, 20) + step).coerceIn(0, 20)
+        updateSteppers()
+        postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
+    }
+
+    private fun updateSteppers() = binding.run {
+        val size = ReadBookConfig.textSize
+        val spacing = ReadBookConfig.lineSpacingExtra
+        textSizeValue.text = size.toString()
+        lineSpacingValue.text = ((spacing - 10) / 10f).toString()
+        textSizeDecrease.setStepEnabled(size > 5)
+        textSizeIncrease.setStepEnabled(size < 50)
+        lineSpacingDecrease.setStepEnabled(spacing > 0)
+        lineSpacingIncrease.setStepEnabled(spacing < 20)
+    }
+
+    private fun TextView.setStepEnabled(enabled: Boolean) {
+        isEnabled = enabled
+        alpha = if (enabled) 1f else 0.35f
+    }
+
+    private fun changeBgTextConfig(index: Int) {
+        val oldIndex = ReadBookConfig.styleSelect
+        if (index == oldIndex) return
+        val previousMode = ReadBook.pageAnim()
+        ReadBookConfig.styleSelect = index
+        upView()
+        if (oldIndex >= 0 && oldIndex < styleAdapter.itemCount) {
+            styleAdapter.notifyItemChanged(oldIndex)
+        }
+        if (index < styleAdapter.itemCount) {
+            styleAdapter.notifyItemChanged(index)
+        }
+        updateReadingStyle(previousMode)
+        if (AppConfig.readBarStyleFollowPage) {
+            postEvent(EventBus.UPDATE_READ_ACTION_BAR, true)
+        }
+    }
+
+    private fun updateReadingStyle(previousMode: Int) {
+        if (ReadBook.pageAnim() != previousMode) {
+            callBack?.upPageAnim()
+        }
+        postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
+    }
+
+    private fun showBgTextConfig(index: Int) {
         changeBgTextConfig(index)
+        dismissAllowingStateLoss()
         callBack?.showBgTextConfig()
-        return true
     }
 
     private fun upView() = binding.run {
-        textFontWeightConverter.upUi(ReadBookConfig.textBold)
-        ReadBook.pageAnim().let {
-            if (it >= 0 && it < rgPageAnim.childCount) {
-                rgPageAnim.check(rgPageAnim[it].id)
-            }
-        }
-        ReadBookConfig.let {
-            dsbTextSize.progress = it.textSize - 5
-            dsbTextLetterSpacing.progress = (it.letterSpacing * 100).toInt() + 50
-            dsbLineSize.progress = it.lineSpacingExtra
-            dsbParagraphSpacing.progress = it.paragraphSpacing
-        }
+        updateSteppers()
+        pageTurnValue.text = pageTurnModes.getOrNull(ReadBook.pageAnim()).orEmpty()
+        fontWeightValue.text = fontWeights.getOrNull(ReadBookConfig.textBold).orEmpty()
+        textIndentValue.text = indents.getOrNull(ReadBookConfig.paragraphIndent.length).orEmpty()
+        letterSpacing.progress = (ReadBookConfig.letterSpacing * 100).toInt() + 50
+        paragraphSpacing.progress = ReadBookConfig.paragraphSpacing
     }
 
     override val curFontPath: String
@@ -208,7 +269,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
     }
 
-    inner class StyleAdapter :
+    private inner class StyleAdapter :
         RecyclerAdapter<ReadBookConfig.Config, ItemReadStyleBinding>(requireContext()) {
 
         override fun getViewBinding(parent: ViewGroup): ItemReadStyleBinding {
@@ -220,35 +281,30 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
             binding: ItemReadStyleBinding,
             item: ReadBookConfig.Config,
             payloads: MutableList<Any>
-        ) {
-            binding.apply {
-                ivStyle.setText(item.name.ifBlank { "文字" })
-                ivStyle.setTextColor(item.curTextColor())
-                ivStyle.setImageDrawable(item.curBgDrawable(100, 150))
-                if (ReadBookConfig.styleSelect == holder.layoutPosition) {
-                    ivStyle.borderColor = accentColor
-                    ivStyle.setTextBold(true)
-                } else {
-                    ivStyle.borderColor = item.curTextColor()
-                    ivStyle.setTextBold(false)
-                }
-            }
+        ) = binding.run {
+            val selected = ReadBookConfig.styleSelect == holder.layoutPosition
+            root.isSelected = selected
+            val border = if (selected) context.accentColor else ContextCompat.getColor(context, R.color.divider)
+            (root.background.mutate() as GradientDrawable).setStroke(
+                (if (selected) 2 else 1).dpToPx(), border
+            )
+            indicator.isVisible = selected
+            name.text = item.name.ifBlank { context.getString(R.string.text) }
+            name.setTextColor(item.curTextColor())
+            preview.setImageDrawable(item.curBgDrawable(104, 64))
         }
 
         override fun registerListener(holder: ItemViewHolder, binding: ItemReadStyleBinding) {
-            binding.apply {
-                ivStyle.setOnClickListener {
-                    if (ivStyle.isInView) {
-                        changeBgTextConfig(holder.layoutPosition)
-                    }
-                }
-                ivStyle.onLongClick(ivStyle.isInView) {
-                    if (ivStyle.isInView) {
-                        showBgTextConfig(holder.layoutPosition)
-                    }
-                }
+            binding.root.setOnClickListener {
+                val position = holder.bindingAdapterPosition
+                if (position in ReadBookConfig.configList.indices) changeBgTextConfig(position)
+            }
+            binding.root.setOnLongClickListener {
+                val position = holder.bindingAdapterPosition
+                if (position !in ReadBookConfig.configList.indices) return@setOnLongClickListener false
+                showBgTextConfig(position)
+                true
             }
         }
-
     }
 }

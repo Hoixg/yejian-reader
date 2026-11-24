@@ -1,13 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<io.legado.app.ui.widget.image.CircleImageView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/iv_style"
-    android:layout_width="48dp"
-    android:layout_height="48dp"
-    android:layout_marginLeft="6dp"
-    android:layout_marginRight="6dp"
-    android:scaleType="centerCrop"
-    android:src="@drawable/image_cover_default"
-    app:civ_border_color="@color/primaryText"
-    app:civ_border_width="1dp"
-    app:text="@string/text" />
+    android:layout_width="92dp"
+    android:layout_height="58dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/bg_reader_settings_swatch"
+    android:foreground="?attr/selectableItemBackground"
+    android:padding="3dp">
+
+    <ImageView
+        android:id="@+id/preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_reader_settings_swatch"
+        android:clipToOutline="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingHorizontal="6dp"
+        android:paddingBottom="6dp"
+        android:textSize="13sp" />
+
+    <ImageView
+        android:id="@+id/indicator"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="3dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        app:tint="@color/accent" />
+
+</FrameLayout>

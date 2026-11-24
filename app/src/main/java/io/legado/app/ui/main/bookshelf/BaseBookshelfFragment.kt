@@ -1,19 +1,26 @@
 package io.legado.app.ui.main.bookshelf
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import androidx.core.view.indices
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.LiveData
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.legado.app.R
 import io.legado.app.base.VMBaseFragment
 import io.legado.app.constant.EventBus
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
+import io.legado.app.databinding.DialogBookshelfActionsBinding
 import io.legado.app.databinding.DialogBookshelfConfigBinding
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.help.DirectLinkUpload
@@ -30,8 +37,7 @@ import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.MainViewModel
 import io.legado.app.ui.widget.dialog.WaitDialog
-import io.legado.app.utils.checkByIndex
-import io.legado.app.utils.getCheckedIndex
+import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.readText
@@ -78,6 +84,7 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
     abstract val books: List<Book>
     abstract var onlyUpdateRead: Boolean
     private var groupsLiveData: LiveData<List<BookGroup>>? = null
+    private var actionsDialog: BottomSheetDialog? = null
     private val waitDialog by lazy {
         WaitDialog(requireContext()).apply {
             setOnCancelListener {
@@ -95,8 +102,61 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
     override fun onCompatOptionsItemSelected(item: MenuItem) {
         super.onCompatOptionsItemSelected(item)
         when (item.itemId) {
-            R.id.menu_remote -> startActivity<RemoteBookActivity>()
             R.id.menu_search -> startActivity<SearchActivity>()
+            R.id.menu_bookshelf_actions -> showBookshelfActions()
+        }
+    }
+
+    override fun onDestroyView() {
+        actionsDialog?.dismiss()
+        super.onDestroyView()
+    }
+
+    private fun showBookshelfActions() {
+        if (actionsDialog?.isShowing == true) return
+        val dialog = BottomSheetDialog(requireContext())
+        val binding = DialogBookshelfActionsBinding.inflate(dialog.layoutInflater)
+        dialog.setContentView(binding.root)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+
+        with(binding) {
+            val actions = listOf(
+                menuBookshelfLayout, menuUpdateToc, menuBookshelfManage, menuGroupManage,
+                menuAddLocal, menuRemote, menuAddUrl, menuDownload,
+                menuImportBookshelf, menuExportBookshelf, menuLog
+            )
+            actions.forEach { action ->
+                action.setOnClickListener {
+                    dialog.dismiss()
+                    runBookshelfAction(it.id)
+                }
+            }
+            closeActions.setOnClickListener { dialog.dismiss() }
+            fun showSection(section: View) {
+                val open = !section.isVisible
+                addOptions.isVisible = open && section == addOptions
+                secondaryActions.isVisible = open && section == secondaryActions
+                moreActions.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_more, 0,
+                    if (secondaryActions.isVisible) R.drawable.ic_expand_less else R.drawable.ic_expand_more,
+                    0
+                )
+                if (open) root.post { root.smoothScrollTo(0, section.bottom - root.height) }
+            }
+            addBooks.setOnClickListener { showSection(addOptions) }
+            moreActions.setOnClickListener { showSection(secondaryActions) }
+        }
+        actionsDialog = dialog
+        dialog.setOnDismissListener { if (actionsDialog === dialog) actionsDialog = null }
+        dialog.show()
+    }
+
+    private fun runBookshelfAction(action: Int) {
+        when (action) {
+            R.id.menu_remote -> startActivity<RemoteBookActivity>()
             R.id.menu_update_toc -> activityViewModel.upToc(books, onlyUpdateRead)
             R.id.menu_bookshelf_layout -> configBookshelf()
             R.id.menu_group_manage -> showDialogFragment<GroupManageDialog>()
@@ -166,60 +226,81 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
 
     @SuppressLint("InflateParams")
     fun configBookshelf() {
+        val binding = DialogBookshelfConfigBinding.inflate(layoutInflater)
+        val sortOptions = arrayOf(
+            R.string.bookshelf_px_0, R.string.bookshelf_px_1, R.string.bookshelf_px_2,
+            R.string.bookshelf_px_3, R.string.bookshelf_px_4, R.string.bookshelf_px_5
+        ).map(::getString).toTypedArray()
+        val groupOptions = resources.getStringArray(R.array.group_style)
+        val nameOptions = arrayOf(
+            getString(R.string.show), getString(R.string.hide), getString(R.string.overlay)
+        )
+        var selectedSort = AppConfig.bookshelfSort.takeIf { it in sortOptions.indices } ?: 0
+        var selectedGroupStyle = AppConfig.bookGroupStyle.takeIf { it in groupOptions.indices } ?: 0
+        var selectedNameStyle = AppConfig.showBookname.takeIf { it in nameOptions.indices } ?: 0
+
+        with(binding) {
+            layoutPicker.selectedLayout = AppConfig.bookshelfLayout
+            bookName.isVisible = layoutPicker.selectedLayout >= 2
+            layoutPicker.onLayoutSelected = { bookName.isVisible = it >= 2 }
+            swShowUnread.isChecked = AppConfig.showUnread
+            swShowLastUpdateTime.isChecked = AppConfig.showLastUpdateTime
+            swShowWaitUpBooks.isChecked = AppConfig.showWaitUpCount
+            swShowBookshelfFastScroller.isChecked = AppConfig.showBookshelfFastScroller
+            spacing.progress = AppConfig.bookshelfMargin
+
+            fun updatePreview() {
+                spacingValue.text = spacing.progress.toString()
+                layoutPicker.updatePreviews(spacing.progress, selectedNameStyle, swShowUnread.isChecked)
+            }
+            updatePreview()
+
+            spacing.setOnSeekBarChangeListener(object : SeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    updatePreview()
+                }
+            })
+            swShowUnread.setOnCheckedChangeListener { _, _ -> updatePreview() }
+            displayOptionsToggle.setOnClickListener {
+                displayOptions.isVisible = !displayOptions.isVisible
+                displayOptionsToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    0, 0,
+                    if (displayOptions.isVisible) R.drawable.ic_expand_less else R.drawable.ic_expand_more,
+                    0
+                )
+                if (displayOptions.isVisible) {
+                    root.post { root.smoothScrollTo(0, displayOptions.bottom - root.height) }
+                }
+            }
+            bindBookshelfChoice(sortOrder, sortOrderValue, R.string.sort, sortOptions, selectedSort) {
+                selectedSort = it
+            }
+            bindBookshelfChoice(
+                groupStyle, groupStyleValue, R.string.group_style, groupOptions, selectedGroupStyle
+            ) {
+                selectedGroupStyle = it
+            }
+            bindBookshelfChoice(bookName, bookNameValue, R.string.book_name, nameOptions, selectedNameStyle) {
+                selectedNameStyle = it
+                updatePreview()
+            }
+        }
         alert(titleResource = R.string.bookshelf_layout) {
-            var bookshelfLayout = AppConfig.bookshelfLayout
-            var bookshelfSort = AppConfig.bookshelfSort
-            var showBookname = AppConfig.showBookname
-            val alertBinding =
-                DialogBookshelfConfigBinding.inflate(layoutInflater)
-                    .apply {
-                        if (AppConfig.bookGroupStyle !in 0..<spGroupStyle.count) {
-                            AppConfig.bookGroupStyle = 0
-                        }
-                        if (bookshelfLayout !in rgLayout.indices) {
-                            bookshelfLayout = 0
-                            AppConfig.bookshelfLayout = 0
-                        }
-                        if (bookshelfSort !in rgSort.indices) {
-                            bookshelfSort = 0
-                            AppConfig.bookshelfSort = 0
-                        }
-                        if (showBookname !in rgbLayout.indices) {
-                            showBookname = 0
-                            AppConfig.showBookname = 0
-                        }
-                        spGroupStyle.setSelection(AppConfig.bookGroupStyle)
-                        swShowUnread.isChecked = AppConfig.showUnread
-                        swShowLastUpdateTime.isChecked = AppConfig.showLastUpdateTime
-                        swShowWaitUpBooks.isChecked = AppConfig.showWaitUpCount
-                        swShowBookshelfFastScroller.isChecked = AppConfig.showBookshelfFastScroller
-                        rgLayout.checkByIndex(bookshelfLayout)
-                        rgbLayout.checkByIndex(showBookname)
-                        if (bookshelfLayout < 2) {
-                            bookNameChoice.visibility = View.GONE
-                        }
-                        rgLayout.setOnCheckedChangeListener { group, checkedId ->
-                            val index = group.getCheckedIndex()
-                            bookNameChoice.visibility = if (index > 1) View.VISIBLE else View.GONE
-                        }
-                        rgSort.checkByIndex(bookshelfSort)
-                        margin.progress = AppConfig.bookshelfMargin
-                    }
-            customView { alertBinding.root }
+            customView { binding.root }
             okButton {
-                alertBinding.apply {
+                with(binding) {
                     var notifyMain = false
                     var recreate = false
-                    if (AppConfig.bookGroupStyle != spGroupStyle.selectedItemPosition) {
-                        AppConfig.bookGroupStyle = spGroupStyle.selectedItemPosition
+                    if (AppConfig.bookGroupStyle != selectedGroupStyle) {
+                        AppConfig.bookGroupStyle = selectedGroupStyle
                         notifyMain = true
                     }
-                    if (showBookname != rgbLayout.getCheckedIndex()) {
-                        AppConfig.showBookname = rgbLayout.getCheckedIndex()
+                    if (AppConfig.showBookname != selectedNameStyle) {
+                        AppConfig.showBookname = selectedNameStyle
                         recreate = true
                     }
-                    if (AppConfig.bookshelfMargin != margin.progress) {
-                        AppConfig.bookshelfMargin = margin.progress
+                    if (AppConfig.bookshelfMargin != spacing.progress) {
+                        AppConfig.bookshelfMargin = spacing.progress
                         recreate = true
                     }
                     if (AppConfig.showUnread != swShowUnread.isChecked) {
@@ -238,12 +319,12 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
                         AppConfig.showBookshelfFastScroller = swShowBookshelfFastScroller.isChecked
                         postEvent(EventBus.BOOKSHELF_REFRESH, "")
                     }
-                    if (bookshelfSort != rgSort.getCheckedIndex()) {
-                        AppConfig.bookshelfSort = rgSort.getCheckedIndex()
+                    if (AppConfig.bookshelfSort != selectedSort) {
+                        AppConfig.bookshelfSort = selectedSort
                         upSort()
                     }
-                    if (bookshelfLayout != rgLayout.getCheckedIndex()) {
-                        AppConfig.bookshelfLayout = rgLayout.getCheckedIndex()
+                    if (AppConfig.bookshelfLayout != layoutPicker.selectedLayout) {
+                        AppConfig.bookshelfLayout = layoutPicker.selectedLayout
                         if (AppConfig.bookshelfLayout < 2) {
                             activityViewModel.booksGridRecycledViewPool.clear()
                         } else {
@@ -262,6 +343,27 @@ abstract class BaseBookshelfFragment(layoutId: Int) : VMBaseFragment<BookshelfVi
         }
     }
 
+    private fun bindBookshelfChoice(
+        row: View,
+        value: TextView,
+        @StringRes title: Int,
+        options: Array<String>,
+        initial: Int,
+        onSelected: (Int) -> Unit
+    ) {
+        var selected = initial
+        value.text = options[selected]
+        row.setOnClickListener {
+            alert(titleResource = title) {
+                singleChoiceItems(options, selected) { dialog, index ->
+                    selected = index
+                    value.text = options[index]
+                    onSelected(index)
+                    dialog.dismiss()
+                }
+            }
+        }
+    }
 
     private fun importBookshelfAlert(groupId: Long) {
         alert(titleResource = R.string.import_bookshelf) {

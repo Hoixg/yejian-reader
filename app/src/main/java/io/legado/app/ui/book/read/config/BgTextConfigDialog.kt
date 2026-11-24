@@ -3,18 +3,17 @@ package io.legado.app.ui.book.read.config
 import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.graphics.PorterDuff
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.SeekBar
-import androidx.appcompat.widget.TooltipCompat
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.graphics.toColorInt
-import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import io.legado.app.R
 import io.legado.app.base.BaseDialogFragment
@@ -31,6 +30,7 @@ import io.legado.app.help.http.okHttpClient
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
+import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.getSecondaryTextColor
@@ -39,6 +39,7 @@ import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
 import io.legado.app.utils.ColorUtils
+import io.legado.app.utils.applyTint
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.GSON
@@ -50,6 +51,8 @@ import io.legado.app.utils.createFolderReplace
 import io.legado.app.utils.delete
 import io.legado.app.utils.appDataDir
 import io.legado.app.utils.find
+import io.legado.app.utils.dpToPx
+import io.legado.app.utils.eventObservable
 import io.legado.app.utils.getFile
 import io.legado.app.utils.inputStream
 import io.legado.app.utils.longToast
@@ -70,7 +73,6 @@ import androidx.lifecycle.lifecycleScope
 import io.legado.app.help.http.addHeaders
 import io.legado.app.help.http.newCallResponse
 import io.legado.app.model.analyzeRule.AnalyzeUrl
-import io.legado.app.utils.setSelectionSafely
 import kotlinx.coroutines.launch
 
 class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
@@ -111,7 +113,7 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         super.onStart()
         dialog?.window?.run {
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setBackgroundDrawableResource(R.color.background)
+            setBackgroundDrawableResource(R.color.background_menu)
             decorView.setPadding(0, 0, 0, 0)
             val attr = attributes
             attr.dimAmount = 0.0f
@@ -123,8 +125,9 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         (activity as ReadBookActivity).bottomDialog++
+        initReaderSettingsHeader(binding.panelHeader, R.string.reader_edit_colors)
         initView()
-        initData()
+        updateSwatches()
         initEvent()
     }
 
@@ -140,49 +143,6 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         primaryTextColor = requireContext().getPrimaryTextColor(isLight)
         secondaryTextColor = requireContext().getSecondaryTextColor(isLight)
         rootView.setBackgroundColor(bg)
-        tvNameTitle.setTextColor(primaryTextColor)
-        tvName.setTextColor(secondaryTextColor)
-        ivEdit.setColorFilter(secondaryTextColor, PorterDuff.Mode.SRC_IN)
-        tvRestore.setTextColor(primaryTextColor)
-        swDarkStatusIcon.setTextColor(primaryTextColor)
-        ivImport.setColorFilter(primaryTextColor, PorterDuff.Mode.SRC_IN)
-        ivExport.setColorFilter(primaryTextColor, PorterDuff.Mode.SRC_IN)
-        ivDelete.setColorFilter(primaryTextColor, PorterDuff.Mode.SRC_IN)
-        tvBgAlpha.setTextColor(primaryTextColor)
-        tvBgImage.setTextColor(primaryTextColor)
-        if (ReadBook.book?.isImage == true) {
-            spUnderline.isGone = true
-        } else {
-            val textStyles = arrayOf("关闭", "实线", "虚线")
-            val adapter = object : ArrayAdapter<String>(requireContext(), R.layout.item_text_common, textStyles) {
-                override fun getDropDownView(
-                    position: Int,
-                    convertView: View?,
-                    parent: ViewGroup
-                ): View {
-                    val view = super.getDropDownView(position, convertView, parent)
-                    if (view is android.widget.TextView) {
-                        view.setBackgroundColor(bg) // 设置下拉列表项的背景色
-                        view.setTextColor(primaryTextColor) // 设置下拉列表项的文本颜色
-                    }
-                    return view
-                }
-            }
-            adapter.setDropDownViewResource(R.layout.item_spinner_dropdown)
-            spUnderline.adapter = adapter
-            spUnderline.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                var isInitializing = true
-                override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                    if (isInitializing) { //忽略初始化选择
-                        isInitializing = false
-                        return
-                    }
-                    ReadBookConfig.durConfig.underlineMode = position
-                    postEvent(EventBus.UP_CONFIG, arrayListOf(6, 9, 11))
-                }
-                override fun onNothingSelected(parent: AdapterView<*>) { }
-            }
-        }
         recyclerView.adapter = adapter
         adapter.addHeaderView {
             ItemBgImageBinding.inflate(layoutInflater, it, false).apply {
@@ -202,78 +162,67 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
         }
     }
 
-    @SuppressLint("InflateParams")
-    private fun initData() = with(ReadBookConfig.durConfig) {
-        binding.tvName.text = name.ifBlank { "文字" }
-        binding.swDarkStatusIcon.isChecked = curStatusIconDark()
-        binding.spUnderline.setSelectionSafely(underlineMode)
-        binding.sbBgAlpha.progress = bgAlpha
+    override fun observeLiveBus() {
+        eventObservable<ArrayList<Int>>(EventBus.UP_CONFIG).observe(viewLifecycleOwner) { changes ->
+            if (1 in changes || 2 in changes) updateSwatches()
+        }
     }
 
-    @SuppressLint("InflateParams")
-    private fun initEvent() = with(ReadBookConfig.durConfig) {
-        binding.ivEdit.setOnClickListener {
-            alert(R.string.style_name) {
-                val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
-                    editView.hint = "name"
-                    editView.setText(ReadBookConfig.durConfig.name)
-                }
-                customView { alertBinding.root }
-                okButton {
-                    alertBinding.editView.text?.toString()?.let {
-                        binding.tvName.text = it
-                        ReadBookConfig.durConfig.name = it
-                    }
-                }
-                cancelButton()
+    private fun updateSwatches() = binding.run {
+        val config = ReadBookConfig.durConfig
+        textSwatch.setImageDrawable(ColorDrawable(config.curTextColor()))
+        backgroundSwatch.setImageDrawable(config.curBgDrawable(160, 64))
+    }
+
+    private fun initEvent() = binding.run {
+        panelHeader.options.isVisible = true
+        panelHeader.options.setOnClickListener(::showOptions)
+        textColor.setOnClickListener {
+            showColorPicker(TEXT_COLOR, ReadBookConfig.durConfig.curTextColor())
+        }
+        bgColor.setOnClickListener {
+            val config = ReadBookConfig.durConfig
+            val color = if (config.curBgType() == 0) config.curBgStr().toColorInt()
+            else "#015A86".toColorInt()
+            showColorPicker(BG_COLOR, color)
+        }
+    }
+
+    private fun showColorPicker(id: Int, color: Int) {
+        ColorPickerDialog.newBuilder()
+            .setColor(color)
+            .setShowAlphaSlider(false)
+            .setDialogType(ColorPickerDialog.TYPE_CUSTOM)
+            .setDialogId(id)
+            .show(requireActivity())
+    }
+
+    private fun showOptions(anchor: View) {
+        val popup = PopupMenu(requireContext(), anchor)
+        fun add(title: Int, onSelect: () -> Unit) {
+            popup.menu.add(title).setOnMenuItemClickListener {
+                onSelect()
+                true
             }
         }
-        binding.tvRestore.setOnClickListener {
-            val defaultConfigs = DefaultData.readConfigs
-            val layoutNames = defaultConfigs.map { it.name }
-            context?.selector("选择预设布局", layoutNames) { _, i ->
-                if (i >= 0) {
-                    ReadBookConfig.durConfig = defaultConfigs[i].copy()
-                    initData()
-                    postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5, 13))
-                }
-            }
+        add(R.string.bg_alpha, ::showBackgroundOpacity)
+        add(R.string.text_accent_color) {
+            showColorPicker(TEXT_ACCENT_COLOR, ReadBookConfig.durConfig.curTextAccentColor())
         }
-        binding.swDarkStatusIcon.setOnCheckedChangeListener { _, isChecked ->
-            setCurStatusIconDark(isChecked)
+        if (ReadBook.book?.isImage != true) {
+            add(R.string.text_underline, ::showUnderlineOptions)
+        }
+        val statusIcons = popup.menu.add(R.string.dark_status_icon)
+        statusIcons.isCheckable = true
+        statusIcons.isChecked = ReadBookConfig.durConfig.curStatusIconDark()
+        statusIcons.setOnMenuItemClickListener {
+            ReadBookConfig.durConfig.setCurStatusIconDark(!it.isChecked)
             (activity as? ReadBookActivity)?.upSystemUiVisibility()
+            true
         }
-        binding.tvTextColor.setOnClickListener {
-            ColorPickerDialog.newBuilder()
-                .setColor(curTextColor())
-                .setShowAlphaSlider(false)
-                .setDialogType(ColorPickerDialog.TYPE_CUSTOM)
-                .setDialogId(TEXT_COLOR)
-                .show(requireActivity())
-        }
-        binding.tvTextAccentColor.setOnClickListener {
-            ColorPickerDialog.newBuilder()
-                .setColor(curTextAccentColor())
-                .setShowAlphaSlider(false)
-                .setDialogType(ColorPickerDialog.TYPE_CUSTOM)
-                .setDialogId(TEXT_ACCENT_COLOR)
-                .show(requireActivity())
-        }
-        binding.tvBgColor.setOnClickListener {
-            val bgColor =
-                if (curBgType() == 0) curBgStr().toColorInt()
-                else "#015A86".toColorInt()
-            ColorPickerDialog.newBuilder()
-                .setColor(bgColor)
-                .setShowAlphaSlider(false)
-                .setDialogType(ColorPickerDialog.TYPE_CUSTOM)
-                .setDialogId(BG_COLOR)
-                .show(requireActivity())
-        }
-        binding.tvBgColor.apply {
-            TooltipCompat.setTooltipText(this, text)
-        }
-        binding.ivImport.setOnClickListener {
+        add(R.string.reader_rename_colors, ::renamePalette)
+        add(R.string.reader_restore_colors, ::restorePalette)
+        add(R.string.reader_import_colors) {
             selectImportDoc.launch {
                 mode = HandleFileContract.FILE
                 title = getString(R.string.import_str)
@@ -281,29 +230,86 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                 otherActions = arrayListOf(SelectItem(importFormNet, -1))
             }
         }
-        binding.ivExport.setOnClickListener {
+        add(R.string.reader_export_colors) {
             selectExportDir.launch {
                 title = getString(R.string.export_str)
             }
         }
-        binding.ivDelete.setOnClickListener {
-            if (ReadBookConfig.deleteDur()) {
-                postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
-                dismissAllowingStateLoss()
-            } else {
-                toastOnUi("数量已是最少,不能删除.")
+        add(R.string.reader_delete_colors, ::deletePalette)
+        popup.show()
+    }
+
+    private fun showBackgroundOpacity() {
+        val seekBar = SeekBar(requireContext()).apply {
+            max = 100
+            progress = ReadBookConfig.bgAlpha
+            contentDescription = getString(R.string.bg_alpha)
+            setPadding(24.dpToPx(), 12.dpToPx(), 24.dpToPx(), 12.dpToPx())
+            applyTint(context.accentColor)
+            setOnSeekBarChangeListener(object : SeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    ReadBookConfig.bgAlpha = progress
+                    postEvent(EventBus.UP_CONFIG, arrayListOf(3))
+                }
+            })
+        }
+        alert(R.string.bg_alpha) {
+            customView { seekBar }
+            okButton()
+        }
+    }
+
+    private fun showUnderlineOptions() {
+        val items = arrayOf(
+            getString(R.string.close),
+            getString(R.string.reader_solid_underline),
+            getString(R.string.reader_dashed_underline)
+        )
+        alert(R.string.text_underline) {
+            singleChoiceItems(items, ReadBookConfig.durConfig.underlineMode) { dialog, index ->
+                dialog.dismiss()
+                ReadBookConfig.durConfig.underlineMode = index
+                postEvent(EventBus.UP_CONFIG, arrayListOf(6, 9, 11))
             }
         }
-        binding.sbBgAlpha.setOnSeekBarChangeListener(object : SeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ReadBookConfig.bgAlpha = progress
-                postEvent(EventBus.UP_CONFIG, arrayListOf(3))
-            }
+    }
 
-            override fun onStopTrackingTouch(seekBar: SeekBar) {
-                postEvent(EventBus.UP_CONFIG, arrayListOf(3))
+    @SuppressLint("InflateParams")
+    private fun renamePalette() {
+        alert(R.string.reader_rename_colors) {
+            val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+                editView.setText(ReadBookConfig.durConfig.name)
             }
-        })
+            customView { alertBinding.root }
+            okButton {
+                alertBinding.editView.text?.toString()?.let { ReadBookConfig.durConfig.name = it }
+            }
+            cancelButton()
+        }
+    }
+
+    private fun restorePalette() {
+        val defaultConfigs = DefaultData.readConfigs
+        context?.selector(getString(R.string.reader_restore_colors), defaultConfigs.map { it.name }) { _, index ->
+            ReadBookConfig.durConfig = defaultConfigs[index].copy()
+            postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5, 13))
+        }
+    }
+
+    private fun deletePalette() {
+        alert(R.string.reader_delete_colors) {
+            setMessage(R.string.reader_delete_colors_confirmation)
+            positiveButton(R.string.delete) {
+                if (ReadBookConfig.deleteDur()) {
+                    postEvent(EventBus.UP_CONFIG, arrayListOf(1, 2, 5))
+                    dismissAllowingStateLoss()
+                } else {
+                    toastOnUi(getString(R.string.reader_delete_colors_limit))
+                }
+            }
+            cancelButton()
+        }
     }
 
     private fun exportConfig(uri: Uri) {

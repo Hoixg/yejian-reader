@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_settings">Reading settings</string>
+    <string name="reader_layout_shortcut">Layout</string>
+    <string name="reader_page_progress">Page %1$d of %2$d</string>
+    <string name="reader_chapter_progress">Chapter %1$d of %2$d</string>
+    <string name="reader_tab_type">Text</string>
+    <string name="reader_tab_colors">Colors</string>
+    <string name="reader_tab_page">Page</string>
+    <string name="reader_edit_colors">Edit colors</string>
+    <string name="reader_color_options">Color options</string>
+    <string name="reader_add_colors">New</string>
+    <string name="reader_font_weight">Font weight</string>
+    <string name="reader_page_turn">Page turning</string>
+    <string name="reader_text_size_decrease">Decrease text size</string>
+    <string name="reader_text_size_increase">Increase text size</string>
+    <string name="reader_line_spacing_decrease">Decrease line spacing</string>
+    <string name="reader_line_spacing_increase">Increase line spacing</string>
+    <string name="reader_solid_underline">Solid</string>
+    <string name="reader_dashed_underline">Dashed</string>
+    <string name="reader_rename_colors">Rename palette</string>
+    <string name="reader_restore_colors">Restore preset</string>
+    <string name="reader_import_colors">Import palette</string>
+    <string name="reader_export_colors">Export palette</string>
+    <string name="reader_delete_colors">Delete palette</string>
+    <string name="reader_delete_colors_confirmation">Delete the current palette?</string>
+    <string name="reader_delete_colors_limit">Keep at least five palettes.</string>
+
+    <style name="ReaderSettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="ReaderSettingsLabel">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ReaderSettingsValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:maxWidth">144dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/secondaryText</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ReaderSettingsAction">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ReaderSettingsCaption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/secondaryText</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="ReaderSettingsStep">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <style name="ReaderSettingsTab">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:background">@drawable/bg_reader_settings_tab</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/reader_settings_tab</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="ReaderMenuAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingVertical">7dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="ReaderMenuTool">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:background">@drawable/bg_library_tint</item>
+    </style>
+
+    <style name="ReaderChapterButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+</resources>

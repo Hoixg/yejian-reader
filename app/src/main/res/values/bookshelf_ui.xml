@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bookshelf_add_books">Add books</string>
+    <string name="bookshelf_display_options">Display options</string>
+    <string name="bookshelf_menu_actions">Bookshelf actions</string>
+    <string name="bookshelf_more_actions">More actions</string>
+
+    <style name="BookshelfSettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">2dp</item>
+    </style>
+
+    <style name="BookshelfLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="BookshelfValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="drawableTint">@color/secondaryText</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxWidth">136dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textColor">@color/secondaryText</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="BookshelfActionRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:drawablePadding">14dp</item>
+        <item name="drawableTint">@color/secondaryText</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="BookshelfShortcut">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_bookshelf_shortcut</item>
+        <item name="android:drawablePadding">7dp</item>
+        <item name="drawableTint">@color/accent</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">74dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

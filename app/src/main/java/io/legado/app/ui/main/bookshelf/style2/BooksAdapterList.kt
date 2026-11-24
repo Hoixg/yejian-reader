@@ -11,6 +11,8 @@ import io.legado.app.databinding.ItemBookshelfListBinding
 import io.legado.app.databinding.ItemBookshelfListGroupBinding
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.main.bookshelf.bindBookshelfDetail
+import io.legado.app.ui.main.bookshelf.bindBookshelfUpdateTime
 import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
 import io.legado.app.utils.visible
@@ -59,18 +61,16 @@ class BooksAdapterList(context: Context, callBack: CallBack) :
 
         fun onBind(item: Book, position: Int) = binding.run {
             tvName.text = item.name
-            tvAuthor.text = item.author
-            tvRead.text = item.durChapterTitle
-            tvLast.text = item.latestChapterTitle
             ivCover.load(item, false)
             flHasNew.visible()
-            ivAuthor.visible()
-            ivLast.visible()
-            ivRead.visible()
             upRefresh(this, item)
         }
 
         fun onBind(item: Book, position: Int, payloads: MutableList<Any>) = binding.run {
+            tvAuthor.bindBookshelfDetail(item.getRealAuthor(), ivAuthor)
+            tvRead.bindBookshelfDetail(item.durChapterTitle, ivRead)
+            tvLast.bindBookshelfDetail(item.latestChapterTitle.takeUnless { it == item.durChapterTitle }, ivLast)
+            tvLastUpdateTime.bindBookshelfUpdateTime(item)
             if (payloads.isEmpty()) {
                 onBind(item, position)
             } else {
@@ -79,9 +79,6 @@ class BooksAdapterList(context: Context, callBack: CallBack) :
                     bundle.keySet().forEach {
                         when (it) {
                             "name" -> tvName.text = item.name
-                            "author" -> tvAuthor.text = item.author
-                            "dur" -> tvRead.text = item.durChapterTitle
-                            "last" -> tvLast.text = item.latestChapterTitle
                             "cover" -> ivCover.load(
                                 item,
                                 false
@@ -128,17 +125,16 @@ class BooksAdapterList(context: Context, callBack: CallBack) :
 
         fun onBind(item: Book, position: Int) = binding.run {
             tvName.text = item.name
-            tvAuthor.text = item.author
-            tvRead.text = item.durChapterTitle
-            tvLast.text = item.latestChapterTitle
             ivCover.load(item, false)
             flHasNew.visible()
-            ivAuthor.visible()
-            ivLast.visible()
             upRefresh(this, item)
         }
 
         fun onBind(item: Book, position: Int, payloads: MutableList<Any>) = binding.run {
+            tvAuthor.bindBookshelfDetail(item.getRealAuthor(), ivAuthor)
+            tvRead.bindBookshelfDetail(item.durChapterTitle, ivRead)
+            tvLast.bindBookshelfDetail(item.latestChapterTitle.takeUnless { it == item.durChapterTitle }, ivLast)
+            tvLastUpdateTime.bindBookshelfUpdateTime(item)
             if (payloads.isEmpty()) {
                 onBind(item, position)
             } else {
@@ -147,9 +143,6 @@ class BooksAdapterList(context: Context, callBack: CallBack) :
                     bundle.keySet().forEach {
                         when (it) {
                             "name" -> tvName.text = item.name
-                            "author" -> tvAuthor.text = item.author
-                            "dur" -> tvRead.text = item.durChapterTitle
-                            "last" -> tvLast.text = item.latestChapterTitle
                             "cover" -> ivCover.load(
                                 item,
                                 false

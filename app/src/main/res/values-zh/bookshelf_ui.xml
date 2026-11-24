@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bookshelf_add_books">添加书籍</string>
+    <string name="bookshelf_display_options">显示选项</string>
+    <string name="bookshelf_menu_actions">书架操作</string>
+    <string name="bookshelf_more_actions">更多操作</string>
+</resources>

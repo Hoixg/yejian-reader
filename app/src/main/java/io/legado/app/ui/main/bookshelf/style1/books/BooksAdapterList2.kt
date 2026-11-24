@@ -10,8 +10,9 @@ import io.legado.app.data.entities.Book
 import io.legado.app.databinding.ItemBookshelfList2Binding
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.main.bookshelf.bindBookshelfDetail
+import io.legado.app.ui.main.bookshelf.bindBookshelfUpdateTime
 import io.legado.app.utils.invisible
-import io.legado.app.utils.toTimeAgo
 import splitties.views.onLongClick
 
 /**
@@ -34,23 +35,20 @@ class BooksAdapterList2(
         item: Book,
         payloads: MutableList<Any>
     ) = binding.run {
+        tvAuthor.bindBookshelfDetail(item.getRealAuthor(), ivAuthor)
+        tvRead.bindBookshelfDetail(item.durChapterTitle, ivRead)
+        tvLast.bindBookshelfDetail(item.latestChapterTitle.takeUnless { it == item.durChapterTitle }, ivLast)
         if (payloads.isEmpty()) {
             tvName.text = item.name
-            tvAuthor.text = item.author
-            tvRead.text = item.durChapterTitle
-            tvLast.text = item.latestChapterTitle
             ivCover.load(item, false)
             upRefresh(binding, item)
-            upLastUpdateTime(binding, item)
+            tvLastUpdateTime.bindBookshelfUpdateTime(item)
         } else {
             for (i in payloads.indices) {
                 val bundle = payloads[i] as Bundle
                 bundle.keySet().forEach {
                     when (it) {
                         "name" -> tvName.text = item.name
-                        "author" -> tvAuthor.text = item.author
-                        "dur" -> tvRead.text = item.durChapterTitle
-                        "last" -> tvLast.text = item.latestChapterTitle
                         "cover" -> ivCover.load(
                             item,
                             false,
@@ -59,7 +57,7 @@ class BooksAdapterList2(
                         )
 
                         "refresh" -> upRefresh(binding, item)
-                        "lastUpdateTime" -> upLastUpdateTime(binding, item)
+                        "lastUpdateTime" -> tvLastUpdateTime.bindBookshelfUpdateTime(item)
                     }
                 }
             }
@@ -78,17 +76,6 @@ class BooksAdapterList2(
             } else {
                 binding.bvUnread.invisible()
             }
-        }
-    }
-
-    private fun upLastUpdateTime(binding: ItemBookshelfList2Binding, item: Book) {
-        if (AppConfig.showLastUpdateTime && !item.isLocal) {
-            val time = item.latestChapterTime.toTimeAgo()
-            if (binding.tvLastUpdateTime.text != time) {
-                binding.tvLastUpdateTime.text = time
-            }
-        } else {
-            binding.tvLastUpdateTime.text = ""
         }
     }
 

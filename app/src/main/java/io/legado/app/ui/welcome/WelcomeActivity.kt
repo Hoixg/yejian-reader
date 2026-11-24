@@ -11,7 +11,6 @@ import io.legado.app.data.appDb
 import io.legado.app.databinding.ActivityWelcomeBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.main.MainActivity
@@ -42,8 +41,6 @@ open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
                 binding.root.postDelayed(welcomeShowTime.toLong()) { startMainActivity() }
             }
         }
-        binding.ivBook.setColorFilter(accentColor)
-        binding.vwTitleLine.setBackgroundColor(accentColor)
     }
 
     override fun setupSystemBar() {
@@ -71,7 +68,6 @@ open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
                         }
                         binding.tvLegado.visible(AppConfig.welcomeShowTextDark)
                         binding.ivBook.visible(AppConfig.welcomeShowIconDark)
-                        binding.tvGzh.visible(AppConfig.welcomeShowTextDark)
                         return
                     }
                     else -> {
@@ -89,7 +85,6 @@ open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
                         }
                         binding.tvLegado.visible(AppConfig.welcomeShowText)
                         binding.ivBook.visible(AppConfig.welcomeShowIcon)
-                        binding.tvGzh.visible(AppConfig.welcomeShowText)
                         return
                     }
                 }

@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.SeekBar
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isGone
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
@@ -122,11 +123,7 @@ class ReadMenu @JvmOverloads constructor(
             binding.tvSourceAction.text =
                 ReadBook.bookSource?.bookSourceName ?: context.getString(R.string.book_source)
             binding.tvSourceAction.isGone = ReadBook.isLocalBook
-            ReadBook.bookSource?.let {
-                if (it.customButton) {
-                    binding.tvCustomBtn.visibility = VISIBLE
-                }
-            }
+            binding.tvCustomBtn.isVisible = ReadBook.bookSource?.customButton == true
             callBack.upSystemUiVisibility()
             binding.llBrightness.visible(showBrightnessView)
         }
@@ -176,12 +173,10 @@ class ReadMenu @JvmOverloads constructor(
         initAnimation()
         tvCustomBtn.setColorFilter(context.accentColor)
         if (immersiveMenu) {
-            val lightTextColor = ColorUtils.withAlpha(ColorUtils.lightenColor(textColor), 0.75f)
             titleBar.setTextColor(textColor)
             titleBar.setBackgroundColor(bgColor)
             titleBar.setColorFilter(textColor)
-            tvChapterName.setTextColor(lightTextColor)
-            tvChapterUrl.setTextColor(lightTextColor)
+            tvChapterName.setTextColor(textColor)
         } else if (reset) {
             val bgColor = context.primaryColor
             val textColor = context.primaryTextColor
@@ -189,7 +184,6 @@ class ReadMenu @JvmOverloads constructor(
             titleBar.setBackgroundColor(bgColor)
             titleBar.setColorFilter(textColor)
             tvChapterName.setTextColor(textColor)
-            tvChapterUrl.setTextColor(textColor)
         }
         val brightnessBackground = GradientDrawable()
         brightnessBackground.cornerRadius = 16F.dpToPx()
@@ -199,7 +193,11 @@ class ReadMenu @JvmOverloads constructor(
             titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)
             llBottomBg.setBackgroundResource(R.drawable.bg_eink_border_top)
         } else {
-            llBottomBg.setBackgroundColor(bgColor)
+            llBottomBg.background = GradientDrawable().apply {
+                setColor(bgColor)
+                val radius = 18f.dpToPx()
+                cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+            }
         }
         val shortcutColor = if (AppConfig.isEInkMode) {
             bgColor
@@ -220,6 +218,7 @@ class ReadMenu @JvmOverloads constructor(
         fabNightTheme.setColorFilter(textColor)
         tvPre.setTextColor(textColor)
         tvNext.setTextColor(textColor)
+        tvReadProgress.setTextColor(ColorUtils.adjustAlpha(textColor, 0.78f))
         ivCatalog.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
         tvCatalog.setTextColor(textColor)
         ivReadAloud.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
@@ -409,12 +408,13 @@ class ReadMenu @JvmOverloads constructor(
             if (ReadBook.isLocalBook) {
                 return@OnClickListener
             }
+            val url = ReadBook.curTextChapter?.chapter?.getAbsoluteURL()
+                ?.takeIf(String::isNotBlank) ?: return@OnClickListener
             if (AppConfig.readUrlInBrowser) {
-                context.openUrl(tvChapterUrl.text.toString().substringBefore(",{"))
+                context.openUrl(url.substringBefore(",{"))
             } else {
                 Coroutine.async {
                     context.startActivity<WebViewActivity> {
-                        val url = tvChapterUrl.text.toString()
                         val bookSource = ReadBook.bookSource
                         putExtra("title", tvChapterName.text)
                         putExtra("url", url)
@@ -442,8 +442,6 @@ class ReadMenu @JvmOverloads constructor(
         }
         tvChapterName.setOnClickListener(chapterViewClickListener)
         tvChapterName.setOnLongClickListener(chapterViewLongClickListener)
-        tvChapterUrl.setOnClickListener(chapterViewClickListener)
-        tvChapterUrl.setOnLongClickListener(chapterViewLongClickListener)
         tvCustomBtn.setOnClickListener {
             val book = ReadBook.book ?: return@setOnClickListener
             val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
@@ -508,6 +506,9 @@ class ReadMenu @JvmOverloads constructor(
         }
         //阅读进度
         seekReadPage.setOnSeekBarChangeListener(object : SeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                updateProgressLabel()
+            }
 
             override fun onStartTrackingTouch(seekBar: SeekBar) {
                 binding.vwMenuBg.setOnClickListener(null)
@@ -607,41 +608,44 @@ class ReadMenu @JvmOverloads constructor(
         menuTopOut.setAnimationListener(menuOutListener)
     }
 
-    fun upBookView() {
-        binding.titleBar.title = ReadBook.book?.name
-        ReadBook.curTextChapter?.let {
-            binding.tvChapterName.text = it.title
-            binding.tvChapterName.visible()
-            if (!ReadBook.isLocalBook) {
-                binding.tvChapterUrl.text = it.chapter.getAbsoluteURL()
-                binding.tvChapterUrl.visible()
-            } else {
-                binding.tvChapterUrl.gone()
-            }
-            upSeekBar()
-            binding.tvPre.isEnabled = ReadBook.durChapterIndex != 0
-            binding.tvNext.isEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1
-        } ?: let {
-            binding.tvChapterName.gone()
-            binding.tvChapterUrl.gone()
-        }
+    fun upBookView() = binding.run {
+        titleBar.title = ReadBook.book?.name
+        val chapter = ReadBook.curTextChapter
+        tvChapterName.text = chapter?.title
+        tvChapterName.isVisible = chapter != null
+        tvChapterName.isClickable = chapter != null && !ReadBook.isLocalBook
+        tvChapterName.isLongClickable = tvChapterName.isClickable
+        tvPre.isEnabled = chapter != null && ReadBook.durChapterIndex > 0
+        tvNext.isEnabled =
+            chapter != null && ReadBook.durChapterIndex < ReadBook.simulatedChapterSize - 1
+        tvPre.alpha = if (tvPre.isEnabled) 1f else 0.4f
+        tvNext.alpha = if (tvNext.isEnabled) 1f else 0.4f
+        upSeekBar()
     }
 
-    fun upSeekBar() {
-        binding.seekReadPage.apply {
-            when (AppConfig.progressBarBehavior) {
-                "page" -> {
-                    ReadBook.curTextChapter?.let {
-                        max = it.pageSize.minus(1)
-                        progress = ReadBook.durPageIndex
-                    }
-                }
+    fun upSeekBar() = binding.run {
+        val byChapter = AppConfig.progressBarBehavior == "chapter"
+        val chapter = ReadBook.curTextChapter
+        val count = when {
+            byChapter -> ReadBook.simulatedChapterSize
+            else -> chapter?.pageSize ?: 0
+        }
+        val index = if (byChapter) ReadBook.durChapterIndex else ReadBook.durPageIndex
+        tvReadProgress.isInvisible = count <= 0
+        seekReadPage.max = (count - 1).coerceAtLeast(0)
+        seekReadPage.isEnabled = count > 1
+        seekReadPage.progress = index
+        updateProgressLabel()
+    }
 
-                "chapter" -> {
-                    max = ReadBook.simulatedChapterSize - 1
-                    progress = ReadBook.durChapterIndex
-                }
+    private fun updateProgressLabel() = binding.run {
+        if (tvReadProgress.isVisible) {
+            val label = if (AppConfig.progressBarBehavior == "chapter") {
+                R.string.reader_chapter_progress
+            } else {
+                R.string.reader_page_progress
             }
+            tvReadProgress.text = context.getString(label, seekReadPage.progress + 1, seekReadPage.max + 1)
         }
     }
 

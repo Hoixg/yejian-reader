@@ -18,7 +18,7 @@
         android:id="@+id/menu_share_it"
         android:icon="@drawable/ic_share"
         android:title="@string/share"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_upload"
@@ -76,6 +76,12 @@
         android:id="@+id/menu_delete_alert"
         android:title="@string/delete_alert"
         android:checkable="true"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_remove_book_from_shelf"
+        android:title="@string/remove_from_bookshelf"
+        android:visible="false"
         app:showAsAction="never" />
 
     <item

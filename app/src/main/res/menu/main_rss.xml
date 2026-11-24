@@ -7,13 +7,13 @@
         android:id="@+id/menu_read_record"
         android:icon="@drawable/ic_history"
         android:title="@string/history"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_rss_star"
         android:title="@string/favorite"
         android:icon="@drawable/ic_star"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_group"
@@ -27,7 +27,7 @@
 
     <item
         android:id="@+id/menu_rss_config"
-        android:title="@string/setting"
+        android:title="@string/library_manage_subscriptions"
         android:icon="@drawable/ic_settings"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />

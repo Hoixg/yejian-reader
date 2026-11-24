@@ -44,7 +44,6 @@ import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.ui.widget.text.AccentTextView
 import io.legado.app.utils.InfoMap
 import io.legado.app.utils.activity
-import io.legado.app.utils.dpToPx
 import io.legado.app.utils.gone
 import io.legado.app.utils.removeLastElement
 import io.legado.app.utils.setSelectionSafely
@@ -89,16 +88,11 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
         payloads: MutableList<Any>
     ) {
         binding.run {
-            if (holder.layoutPosition == itemCount - 1) {
-                root.setPadding(16.dpToPx(), 12.dpToPx(), 16.dpToPx(), 12.dpToPx())
-            } else {
-                root.setPadding(16.dpToPx(), 12.dpToPx(), 16.dpToPx(), 0)
-            }
             if (payloads.isEmpty()) {
                 tvName.text = item.bookSourceName
             }
             if (exIndex == holder.layoutPosition) {
-                ivStatus.setImageResource(R.drawable.ic_arrow_down)
+                ivStatus.setImageResource(R.drawable.ic_expand_more)
                 rotateLoading.loadingColor = context.accentColor
                 rotateLoading.visible()
                 Coroutine.async(callBack.scope) {
@@ -118,7 +112,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                     }
                 }
             } else kotlin.runCatching {
-                ivStatus.setImageResource(R.drawable.ic_arrow_right)
+                ivStatus.setImageResource(R.drawable.ic_library_next)
                 rotateLoading.gone()
                 recyclerFlexbox(flexbox)
                 flexbox.gone()

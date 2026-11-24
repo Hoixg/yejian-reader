@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_settings">阅读设置</string>
+    <string name="reader_layout_shortcut">排版</string>
+    <string name="reader_page_progress">第 %1$d / %2$d 页</string>
+    <string name="reader_chapter_progress">第 %1$d / %2$d 章</string>
+    <string name="reader_tab_type">文字</string>
+    <string name="reader_tab_colors">配色</string>
+    <string name="reader_tab_page">页面</string>
+    <string name="reader_edit_colors">编辑配色</string>
+    <string name="reader_color_options">配色选项</string>
+    <string name="reader_add_colors">新建</string>
+    <string name="reader_font_weight">字重</string>
+    <string name="reader_page_turn">翻页方式</string>
+    <string name="reader_text_size_decrease">减小字号</string>
+    <string name="reader_text_size_increase">增大字号</string>
+    <string name="reader_line_spacing_decrease">减小行距</string>
+    <string name="reader_line_spacing_increase">增大行距</string>
+    <string name="reader_solid_underline">实线</string>
+    <string name="reader_dashed_underline">虚线</string>
+    <string name="reader_rename_colors">重命名配色</string>
+    <string name="reader_restore_colors">恢复预设</string>
+    <string name="reader_import_colors">导入配色</string>
+    <string name="reader_export_colors">导出配色</string>
+    <string name="reader_delete_colors">删除配色</string>
+    <string name="reader_delete_colors_confirmation">删除当前配色？</string>
+    <string name="reader_delete_colors_limit">至少保留五套配色。</string>
+</resources>

@@ -1,309 +1,307 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tool="http://schemas.android.com/tools"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/background"
+    android:background="@color/background_menu"
     android:orientation="vertical">
 
-    <LinearLayout
+    <include
+        android:id="@+id/panel_header"
+        layout="@layout/reader_settings_panel_header" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/panel_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:layout_weight="1"
+        android:overScrollMode="ifContentScrolls">
 
-        <io.legado.app.ui.book.read.config.TextFontWeightConverter
-            android:id="@+id/text_font_weight_converter"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+            android:orientation="vertical">
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            <LinearLayout
+                android:id="@+id/type_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="8dp">
 
-        <io.legado.app.ui.widget.text.StrokeTextView
-            android:id="@+id/tv_text_font"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:text="@string/text_font"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+                <LinearLayout
+                    style="@style/ReaderSettingsRow"
+                    android:paddingHorizontal="20dp">
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+                    <TextView
+                        style="@style/ReaderSettingsLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/text_size" />
 
-        <io.legado.app.ui.widget.text.StrokeTextView
-            android:id="@+id/tv_text_indent"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:text="@string/text_indent"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_reader_settings_stepper"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+                        <TextView
+                            style="@style/ReaderSettingsStep"
+                            android:id="@+id/text_size_decrease"
+                            android:contentDescription="@string/reader_text_size_decrease"
+                            android:text="−" />
 
-        <io.legado.app.ui.book.read.config.ChineseConverter
-            android:id="@+id/chinese_converter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+                        <TextView
+                            style="@style/ReaderSettingsValue"
+                            android:id="@+id/text_size_value"
+                            android:accessibilityLiveRegion="polite"
+                            android:gravity="center"
+                            android:minWidth="42dp" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+                        <TextView
+                            style="@style/ReaderSettingsStep"
+                            android:id="@+id/text_size_increase"
+                            android:contentDescription="@string/reader_text_size_increase"
+                            android:text="+" />
 
-        <io.legado.app.ui.widget.text.StrokeTextView
-            android:id="@+id/tv_padding"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:text="@string/padding"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+                    </LinearLayout>
+                </LinearLayout>
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+                <LinearLayout
+                    style="@style/ReaderSettingsRow"
+                    android:paddingHorizontal="20dp">
 
-        <io.legado.app.ui.widget.text.StrokeTextView
-            android:id="@+id/tv_tip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingTop="4dp"
-            android:paddingRight="6dp"
-            android:paddingBottom="4dp"
-            android:text="@string/information"
-            android:textSize="14sp"
-            app:isBottomBackground="true"
-            app:radius="3dp" />
+                    <TextView
+                        style="@style/ReaderSettingsLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/line_size" />
 
-    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_reader_settings_stepper"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-    <io.legado.app.ui.widget.DetailSeekBar
-        android:id="@+id/dsb_text_size"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        app:isBottomBackground="true"
-        app:max="45"
-        app:title="@string/text_size" />
+                        <TextView
+                            style="@style/ReaderSettingsStep"
+                            android:id="@+id/line_spacing_decrease"
+                            android:contentDescription="@string/reader_line_spacing_decrease"
+                            android:text="−" />
 
-    <io.legado.app.ui.widget.DetailSeekBar
-        android:id="@+id/dsb_text_letter_spacing"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        app:isBottomBackground="true"
-        app:max="100"
-        app:title="@string/text_letter_spacing" />
+                        <TextView
+                            style="@style/ReaderSettingsValue"
+                            android:id="@+id/line_spacing_value"
+                            android:accessibilityLiveRegion="polite"
+                            android:gravity="center"
+                            android:minWidth="42dp" />
 
-    <io.legado.app.ui.widget.DetailSeekBar
-        android:id="@+id/dsb_line_size"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        app:isBottomBackground="true"
-        app:max="20"
-        app:title="@string/line_size" />
+                        <TextView
+                            style="@style/ReaderSettingsStep"
+                            android:id="@+id/line_spacing_increase"
+                            android:contentDescription="@string/reader_line_spacing_increase"
+                            android:text="+" />
 
-    <io.legado.app.ui.widget.DetailSeekBar
-        android:id="@+id/dsb_paragraph_spacing"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        app:isBottomBackground="true"
-        app:max="20"
-        app:title="@string/paragraph_size" />
+                    </LinearLayout>
+                </LinearLayout>
 
-    <View
-        android:id="@+id/vw_bg_fg"
-        android:layout_width="match_parent"
-        android:layout_height="0.8dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginVertical="8dp"
-        android:background="@color/btn_bg_press" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="20dp"
+                    android:background="@color/divider" />
 
-    <TextView
-        android:id="@+id/tv_page_anim"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="4dp"
-        android:alpha="0.75"
-        android:text="@string/page_anim"
-        android:textSize="12sp" />
+                <TextView
+                    style="@style/ReaderSettingsAction"
+                    android:id="@+id/text_font"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/text_font"
+                    android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                <LinearLayout
+                    style="@style/ReaderSettingsRow"
+                    android:id="@+id/font_weight"
+                    android:paddingHorizontal="20dp"
+                    android:background="?attr/selectableItemBackground">
+
+                    <TextView
+                        style="@style/ReaderSettingsLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/reader_font_weight" />
+
+                    <TextView
+                        style="@style/ReaderSettingsValue"
+                        android:id="@+id/font_weight_value"
+                        android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/ReaderSettingsRow"
+                    android:id="@+id/text_indent"
+                    android:paddingHorizontal="20dp"
+                    android:background="?attr/selectableItemBackground">
+
+                    <TextView
+                        style="@style/ReaderSettingsLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/text_indent" />
+
+                    <TextView
+                        style="@style/ReaderSettingsValue"
+                        android:id="@+id/text_indent_value"
+                        android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/ReaderSettingsAction"
+                    android:id="@+id/chinese_converter"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/chinese_converter"
+                    android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="20dp"
+                    android:background="@color/divider" />
+
+                <io.legado.app.ui.widget.DetailSeekBar
+                    android:id="@+id/letter_spacing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:minHeight="48dp"
+                    app:isBottomBackground="true"
+                    app:max="100"
+                    app:title="@string/text_letter_spacing" />
+
+                <io.legado.app.ui.widget.DetailSeekBar
+                    android:id="@+id/paragraph_spacing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:minHeight="48dp"
+                    app:isBottomBackground="true"
+                    app:max="20"
+                    app:title="@string/paragraph_size" />
+
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/colors_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="20dp"
+                    android:paddingBottom="8dp"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:listitem="@layout/item_read_style" />
+
+                <TextView
+                    style="@style/ReaderSettingsAction"
+                    android:id="@+id/edit_palette"
+                    android:drawableEnd="@drawable/ic_reader_settings_next"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/reader_edit_colors" />
+
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/page_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    style="@style/ReaderSettingsRow"
+                    android:id="@+id/page_turn"
+                    android:paddingHorizontal="20dp"
+                    android:background="?attr/selectableItemBackground">
+
+                    <TextView
+                        style="@style/ReaderSettingsLabel"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/reader_page_turn" />
+
+                    <TextView
+                        style="@style/ReaderSettingsValue"
+                        android:id="@+id/page_turn_value"
+                        android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                </LinearLayout>
+                <TextView
+                    style="@style/ReaderSettingsAction"
+                    android:id="@+id/padding"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/padding"
+                    android:drawableEnd="@drawable/ic_reader_settings_next" />
+                <TextView
+                    style="@style/ReaderSettingsAction"
+                    android:id="@+id/page_information"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/information"
+                    android:drawableEnd="@drawable/ic_reader_settings_next" />
+                <io.legado.app.lib.theme.view.ThemeSwitch
+                    android:id="@+id/share_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="50dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/share_layout"
+                    android:textColor="@color/primaryText"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
     <RadioGroup
-        android:id="@+id/rg_page_anim"
+        android:id="@+id/settings_tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="11dp"
-        android:gravity="center"
-        android:orientation="horizontal">
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_reader_settings_stepper"
+        android:checkedButton="@id/tab_type"
+        android:orientation="horizontal"
+        android:padding="4dp">
 
-        <io.legado.app.lib.theme.view.ThemeRadioNoButton
-            android:id="@+id/rb_anim0"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_weight="1"
-            android:button="@null"
-            android:gravity="center"
-            android:padding="5dp"
-            android:singleLine="true"
-            android:text="@string/page_anim_cover"
-            app:isBottomBackground="true" />
+        <RadioButton
+            style="@style/ReaderSettingsTab"
+            android:id="@+id/tab_type"
+            android:text="@string/reader_tab_type" />
 
-        <io.legado.app.lib.theme.view.ThemeRadioNoButton
-            android:id="@+id/rb_anim1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_weight="1"
-            android:button="@null"
-            android:gravity="center"
-            android:padding="5dp"
-            android:singleLine="true"
-            android:text="@string/page_anim_slide"
-            app:isBottomBackground="true" />
+        <RadioButton
+            style="@style/ReaderSettingsTab"
+            android:id="@+id/tab_colors"
+            android:text="@string/reader_tab_colors" />
 
-        <io.legado.app.lib.theme.view.ThemeRadioNoButton
-            android:id="@+id/rb_simulation_anim"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_weight="1"
-            android:button="@null"
-            android:gravity="center"
-            android:padding="5dp"
-            android:singleLine="true"
-            android:text="@string/page_anim_simulation"
-            app:isBottomBackground="true" />
-
-        <io.legado.app.lib.theme.view.ThemeRadioNoButton
-            android:id="@+id/rb_scroll_anim"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_weight="1"
-            android:button="@null"
-            android:gravity="center"
-            android:padding="5dp"
-            android:singleLine="true"
-            android:text="@string/page_anim_scroll"
-            app:isBottomBackground="true" />
-
-        <io.legado.app.lib.theme.view.ThemeRadioNoButton
-            android:id="@+id/rb_no_anim"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:layout_weight="1"
-            android:button="@null"
-            android:gravity="center"
-            android:padding="5dp"
-            android:singleLine="true"
-            android:text="@string/page_anim_none"
-            app:isBottomBackground="true" />
+        <RadioButton
+            style="@style/ReaderSettingsTab"
+            android:id="@+id/tab_page"
+            android:text="@string/reader_tab_page" />
 
     </RadioGroup>
-
-    <View
-        android:id="@+id/vw_bg_fg1"
-        android:layout_width="match_parent"
-        android:layout_height="0.8dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginVertical="8dp"
-        android:background="@color/btn_bg_press" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_bg_ts"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:alpha="0.75"
-            android:text="@string/text_bg_style"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tv_share_layout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/share_layout" />
-
-        <io.legado.app.ui.widget.checkbox.SmoothCheckBox
-            android:id="@+id/cb_share_layout"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="16dp" />
-
-    </LinearLayout>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_style"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="16dp"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tool:listitem="@layout/item_read_style" />
 
 </LinearLayout>

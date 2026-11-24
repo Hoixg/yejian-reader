@@ -7,6 +7,8 @@
     android:theme="?attr/actionBarStyle"
     android:background="@android:color/transparent"
     app:tabBackground="@android:color/transparent"
-    app:tabRippleColor="@android:color/transparent"
-    app:tabMaxWidth="100dp"
-    app:tabMinWidth="10dp" />
+    app:tabRippleColor="@color/transparent10"
+    app:tabPaddingStart="12dp"
+    app:tabPaddingEnd="12dp"
+    app:tabMaxWidth="152dp"
+    app:tabMinWidth="44dp" />
