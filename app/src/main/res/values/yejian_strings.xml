@@ -14,6 +14,8 @@
     <string name="yejian_source_type_video">Video</string>
     <string name="yejian_source_type_file">Files</string>
     <string name="yejian_builtin_links">Built-in sources</string>
+    <string name="yejian_telegram_sources">Telegram sources</string>
+    <string name="yejian_no_app_update">No update available</string>
     <string name="yejian_my_subscriptions">My subscriptions</string>
     <string name="yejian_my_activity">Activity</string>
     <string name="yejian_mode_system">System</string>

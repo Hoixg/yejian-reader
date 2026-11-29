@@ -15,14 +15,7 @@ plugins {
 }
 apply from: 'download.gradle'
 
-def buildTime = providers.gradleProperty("buildEpochSeconds")
-        .map { new Date(it.toLong() * 1000L) }
-        .getOrElse(new Date())
-def buildTimeZone = TimeZone.getTimeZone("GMT+8")
-
-def name = "legado"
-def version = "3." + buildTime.format("yy.MMddHH", buildTimeZone)
-def debugVersion = "3." + buildTime.format("yy.MMddHHmm", buildTimeZone)
+def appVersionName = "1.0.0"
 def optimizeReleaseApk = providers.gradleProperty("optimizeReleaseApk")
         .map { it.toBoolean() }
         .getOrElse(true)
@@ -59,9 +52,8 @@ android {
         minSdk 21
         targetSdk 36
         versionCode 10000 + gitCommits
-        versionName version
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        project.ext.set("archivesBaseName", name + "_" + version)
 
         buildConfigField "String", "Cronet_Version", "\"$CronetVersion\""
         buildConfigField "String", "Cronet_Main_Version", "\"$CronetMainVersion\""
@@ -105,7 +97,6 @@ android {
             manifestPlaceholders.put("app_name", "@string/yejian_debug_name")
 
             applicationIdSuffix '.debug'
-            versionNameSuffix 'debug'
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'cronet-proguard-rules.pro'
         }
@@ -121,12 +112,7 @@ android {
 
     android.applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            def flavor = variant.productFlavors[0].name
-            if (variant.buildType.name == "debug") {
-                outputFileName = "yejian_md3_${flavor}_${debugVersion}.apk"
-            } else {
-                outputFileName = "${name}_${flavor}_${defaultConfig.versionName}.apk"
-            }
+            outputFileName = "yejian_${variant.buildType.name}_${appVersionName}.apk"
         }
     }
 

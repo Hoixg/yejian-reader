@@ -3,7 +3,6 @@ package io.legado.app.help.update
 import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import io.legado.app.exception.NoStackTraceException
-import java.time.Instant
 
 data class AppReleaseInfo(
     val appVariant: AppVariant,
@@ -32,17 +31,11 @@ enum class AppVariant {
 @Keep
 data class GithubRelease(
     val assets: List<Asset>?,
-    val body: String,
-    @SerializedName("prerelease")
-    val isPreRelease: Boolean,
-) {
-    fun gitReleaseToAppReleaseInfo(): List<AppReleaseInfo> {
-        assets ?: throw NoStackTraceException("获取新版本出错")
-        return assets
-            .filter { it.isValid }
-            .map { it.assetToAppReleaseInfo(isPreRelease, body) }
-    }
-}
+    val body: String?,
+    @SerializedName("tag_name")
+    val tagName: String?,
+)
+
 @Keep
 data class GiteeRelease(
     val assets: List<GiteeAsset>?,
@@ -62,34 +55,9 @@ data class GiteeRelease(
 data class Asset(
     @SerializedName("browser_download_url")
     val apkUrl: String,
-    @SerializedName("content_type")
-    val contentType: String,
-    @SerializedName("created_at")
-    val createdAt: String,
-    @SerializedName("download_count")
-    val downloadCount: Int,
-    val id: Int,
     val name: String,
-    val state: String,
-    val url: String
-) {
-    val isValid: Boolean
-        get() = (contentType == "application/vnd.android.package-archive") && (state == "uploaded")
-
-    fun assetToAppReleaseInfo(preRelease: Boolean, note: String): AppReleaseInfo {
-        val instant = Instant.parse(createdAt)
-        val timestamp: Long = instant.toEpochMilli()
-
-        val appVariant = when {
-            preRelease && name.contains("releaseA") -> AppVariant.BETA_RELEASEA
-            preRelease && name.contains("releaseS") -> AppVariant.BETA_RELEASES
-            preRelease && name.contains("release") -> AppVariant.BETA_RELEASE
-            else -> AppVariant.OFFICIAL
-        }
-
-        return AppReleaseInfo(appVariant, timestamp, note, name, apkUrl, url)
-    }
-}
+    val state: String
+)
 
 @Keep
 data class GiteeAsset(

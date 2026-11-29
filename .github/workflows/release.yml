@@ -68,7 +68,6 @@ jobs:
           fi
           unset RELEASE_KEY_STORE
 
-          export ORG_GRADLE_PROJECT_buildEpochSeconds="$(git show -s --format=%ct HEAD)"
           tasks=(:app:assembleAppRelease)
           if [[ "$CHECK_LINT" != true ]]; then
             tasks+=(-x :app:lintVitalAppRelease)

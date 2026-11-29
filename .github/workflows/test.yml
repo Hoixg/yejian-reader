@@ -63,7 +63,6 @@ jobs:
 
       - name: Build Debug APK and run unit tests
         run: |
-          export ORG_GRADLE_PROJECT_buildEpochSeconds="$(git show -s --format=%ct HEAD)"
           bash ./gradlew :app:assembleAppDebug :app:testAppDebugUnitTest \
             --no-daemon --parallel --max-workers=2 --build-cache --console=plain --stacktrace \
             '-Dorg.gradle.jvmargs=-Xms256m -Xmx4g -Dfile.encoding=UTF-8' \

@@ -6,6 +6,7 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
@@ -51,6 +52,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+
+private const val TELEGRAM_SOURCE_URL = "https://t.me/voyla"
 
 /**
  * 订阅界面
@@ -195,7 +198,7 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
                 AppLog.put("订阅界面更新数据出错", it)
             }.flowOn(IO).collect { sources ->
                 val (builtIn, custom) = sources.partition { it.sourceUrl in builtInSourceIcons }
-                sections.update(builtIn, custom.isNotEmpty(), searchKey.isNullOrBlank())
+                sections.update(builtIn, custom.isNotEmpty(), searchKey)
                 adapter.setItems(custom)
             }
         }
@@ -205,6 +208,7 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         private var sources: List<RssSource> = emptyList()
         private var hasCustom = false
         private var unfiltered = true
+        private var showTelegram = true
 
         override fun getItemCount() = 1
 
@@ -213,9 +217,10 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
 
         override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {
             val header = holder.binding as ViewYejianSubscriptionSectionsBinding
-            header.builtInSection.isVisible = sources.isNotEmpty()
+            val hasBuiltIn = sources.isNotEmpty() || showTelegram
+            header.builtInSection.isVisible = hasBuiltIn
             header.mySubscriptions.isVisible = unfiltered || hasCustom
-            header.tvEmptyMsg.isVisible = !hasCustom && (unfiltered || sources.isEmpty())
+            header.tvEmptyMsg.isVisible = !hasCustom && (unfiltered || !hasBuiltIn)
             header.tvEmptyMsg.setText(
                 if (unfiltered) R.string.library_no_subscriptions
                 else R.string.library_no_matching_sources
@@ -224,30 +229,56 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
             header.importSubscriptions.setOnClickListener {
                 startActivity<RssSourceActivity> { putExtra(RssSourceActivity.EXTRA_IMPORT_LINK, true) }
             }
-            renderBuiltInSources(header.builtInSources, sources)
+            renderBuiltInSources(header.builtInSources, sources, showTelegram)
         }
 
-        fun update(builtIn: List<RssSource>, hasCustomSources: Boolean, showAll: Boolean) {
+        fun update(builtIn: List<RssSource>, hasCustomSources: Boolean, searchKey: String?) {
             sources = builtIn
             hasCustom = hasCustomSources
-            unfiltered = showAll
+            unfiltered = searchKey.isNullOrBlank()
+            val query = searchKey.orEmpty().trim()
+            showTelegram = unfiltered || (!query.startsWith("group:") &&
+                (getString(R.string.yejian_telegram_sources).contains(query, ignoreCase = true) ||
+                    "Telegram".contains(query, ignoreCase = true) ||
+                    TELEGRAM_SOURCE_URL.contains(query, ignoreCase = true)))
             notifyItemChanged(0)
         }
     }
 
-    private fun renderBuiltInSources(container: ViewGroup, sources: List<RssSource>) {
+    private fun renderBuiltInSources(
+        container: ViewGroup,
+        sources: List<RssSource>,
+        showTelegram: Boolean
+    ) {
         container.removeAllViews()
         sources.forEach { source ->
-            val tile = ItemYejianBuiltinSourceBinding.inflate(layoutInflater, container, false)
-            tile.sourceName.text = source.sourceName
-            tile.sourceIcon.setImageResource(builtInSourceIcons.getValue(source.sourceUrl))
-            tile.root.setOnClickListener { openRss(source) }
-            tile.root.setOnLongClickListener {
-                adapter.showMenu(tile.root, source)
+            val tile = addBuiltInTile(
+                container, source.sourceName, builtInSourceIcons.getValue(source.sourceUrl)
+            ) { openRss(source) }
+            tile.setOnLongClickListener {
+                adapter.showMenu(tile, source)
                 true
             }
-            container.addView(tile.root)
         }
+        if (showTelegram) {
+            addBuiltInTile(
+                container, getString(R.string.yejian_telegram_sources), R.drawable.ic_paper_plane
+            ) { context?.openUrl(TELEGRAM_SOURCE_URL) }
+        }
+    }
+
+    private fun addBuiltInTile(
+        container: ViewGroup,
+        name: String,
+        @DrawableRes icon: Int,
+        onClick: () -> Unit
+    ): View {
+        val tile = ItemYejianBuiltinSourceBinding.inflate(layoutInflater, container, false)
+        tile.sourceName.text = name
+        tile.sourceIcon.setImageResource(icon)
+        tile.root.setOnClickListener { onClick() }
+        container.addView(tile.root)
+        return tile.root
     }
 
     override fun openRss(rssSource: RssSource) {

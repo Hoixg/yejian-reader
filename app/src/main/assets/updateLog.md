@@ -1,4 +1,13 @@
 # 更新日志
+
+## 页间 1.0.0
+
+- 订阅页的内置入口新增纸飞机书源。
+- 书架、阅读、发现和设置采用新版 Material 3 界面。
+- 应用从页间的 GitHub 仓库检查更新。
+
+## 上游历史
+
 欢迎关注公众号[阅读Plus]即时了解软件更新资讯  
 <img src="https://open.weixin.qq.com/qr/code?username=legado_plus" width="200">
 
