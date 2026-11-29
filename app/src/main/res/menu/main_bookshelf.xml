@@ -4,9 +4,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_search"
+        android:id="@+id/menu_shelf_search"
         android:icon="@drawable/ic_search"
         android:title="@string/search"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/menu_shelf_add"
+        android:icon="@drawable/ic_add"
+        android:title="@string/bookshelf_add_books"
         app:showAsAction="always" />
 
     <item

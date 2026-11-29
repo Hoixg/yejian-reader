@@ -10,6 +10,7 @@
     </attr>
 
     <declare-styleable name="TitleBar">
+        <attr name="pageHeader" format="boolean" />
         <attr name="title" />
         <attr name="subtitle" />
         <attr name="titleTextAppearance" />

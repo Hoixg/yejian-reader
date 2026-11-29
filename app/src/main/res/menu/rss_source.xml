@@ -37,32 +37,38 @@
             </group>
 
         </menu>
-
     </item>
 
     <item
-        android:id="@+id/menu_add"
+        android:id="@+id/menu_add_or_import"
         android:icon="@drawable/ic_add"
-        android:title="@string/add_rss_source"
-        app:showAsAction="never" />
+        android:title="@string/yejian_add_or_import"
+        app:showAsAction="always">
 
-    <item
-        android:id="@+id/menu_import_local"
-        android:icon="@drawable/ic_import"
-        android:title="@string/import_local"
-        app:showAsAction="never" />
+        <menu>
 
-    <item
-        android:id="@+id/menu_import_onLine"
-        android:icon="@drawable/ic_import"
-        android:title="@string/import_on_line"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/menu_import_onLine"
+                android:icon="@drawable/ic_import"
+                android:title="@string/import_on_line" />
 
-    <item
-        android:id="@+id/menu_import_qr"
-        android:icon="@drawable/ic_import"
-        android:title="@string/import_by_qr_code"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/menu_import_local"
+                android:icon="@drawable/ic_import"
+                android:title="@string/import_local" />
+
+            <item
+                android:id="@+id/menu_import_qr"
+                android:icon="@drawable/ic_import"
+                android:title="@string/import_by_qr_code" />
+
+            <item
+                android:id="@+id/menu_add"
+                android:icon="@drawable/ic_add"
+                android:title="@string/add_rss_source" />
+
+        </menu>
+    </item>
 
     <item
         android:id="@+id/menu_import_default"

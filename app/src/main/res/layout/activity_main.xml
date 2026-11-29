@@ -13,13 +13,16 @@
         android:layout_weight="1"
         tools:ignore="SpeakableTextPresentCheck" />
 
+    <View style="@style/Widget.Yejian.Divider" />
+
     <io.legado.app.lib.theme.view.ThemeBottomNavigationVIew
         android:id="@+id/bottom_navigation_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        style="@style/Widget.Material3.BottomNavigationView"
         android:background="@color/background"
-        android:minHeight="50dp"
-        app:itemActiveIndicatorStyle="@style/Widget.Sigma.BottomNavigation.ActiveIndicator"
+        android:minHeight="72dp"
+        app:itemIconSize="23dp"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/main_bnv" />
 

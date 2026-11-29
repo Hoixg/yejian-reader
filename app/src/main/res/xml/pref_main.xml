@@ -5,7 +5,7 @@
     app:allowDividerBelow="false">
 
     <io.legado.app.lib.prefs.PreferenceCategory
-        android:title="@string/setting"
+        android:title="@string/yejian_appearance"
         app:allowDividerAbove="false"
         app:allowDividerBelow="false"
         app:iconSpaceReserved="false">
@@ -14,7 +14,7 @@
             android:defaultValue="0"
             android:entries="@array/theme_mode"
             android:entryValues="@array/theme_mode_v"
-            android:icon="@drawable/ic_cfg_theme"
+            android:icon="@drawable/ic_brightness_auto"
             android:key="themeMode"
             android:title="@string/theme_mode"
             app:iconSpaceReserved="false" />
@@ -25,17 +25,30 @@
             android:title="@string/theme_setting"
             app:iconSpaceReserved="false" />
 
+    </io.legado.app.lib.prefs.PreferenceCategory>
+
+    <io.legado.app.lib.prefs.PreferenceCategory
+        android:title="@string/yejian_content_sources"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false"
+        app:iconSpaceReserved="false">
+
         <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_other"
-            android:key="setting"
-            android:title="@string/other_setting"
-            app:allowDividerBelow="false"
+            android:icon="@drawable/ic_cfg_source"
+            android:key="bookSourceManage"
+            android:title="@string/book_source_manage"
             app:iconSpaceReserved="false" />
 
         <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_backup"
-            android:key="web_dav_setting"
-            android:title="@string/backup_restore"
+            android:icon="@drawable/ic_bottom_rss_feed"
+            android:key="rssSourceManage"
+            android:title="@string/library_manage_subscriptions"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_groups"
+            android:key="ruleSubscription"
+            android:title="@string/rule_subscription"
             app:iconSpaceReserved="false" />
 
     </io.legado.app.lib.prefs.PreferenceCategory>
@@ -45,13 +58,6 @@
         app:allowDividerAbove="false"
         app:allowDividerBelow="false"
         app:iconSpaceReserved="false">
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_source"
-            android:key="bookSourceManage"
-            android:summary="@string/book_source_manage_desc"
-            android:title="@string/book_source_manage"
-            app:iconSpaceReserved="false" />
 
         <io.legado.app.lib.prefs.Preference
             android:icon="@drawable/ic_cfg_replace"
@@ -74,10 +80,22 @@
     </io.legado.app.lib.prefs.PreferenceCategory>
 
     <io.legado.app.lib.prefs.PreferenceCategory
-        android:title="@string/other"
+        android:title="@string/yejian_general"
         app:allowDividerAbove="false"
         app:allowDividerBelow="false"
         app:iconSpaceReserved="false">
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_other"
+            android:key="setting"
+            android:title="@string/other_setting"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_backup"
+            android:key="web_dav_setting"
+            android:title="@string/backup_restore"
+            app:iconSpaceReserved="false" />
 
         <io.legado.app.lib.prefs.Preference
             android:icon="@drawable/ic_folder_outline"
@@ -89,12 +107,6 @@
             android:icon="@drawable/ic_cfg_about"
             android:key="about"
             android:title="@string/about"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_exit"
-            android:key="exit"
-            android:title="@string/exit"
             app:iconSpaceReserved="false" />
 
     </io.legado.app.lib.prefs.PreferenceCategory>

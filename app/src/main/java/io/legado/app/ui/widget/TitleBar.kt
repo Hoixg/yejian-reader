@@ -20,6 +20,7 @@ import androidx.core.view.children
 import com.google.android.material.appbar.AppBarLayout
 import io.legado.app.R
 import io.legado.app.help.config.AppConfig
+import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.transparentNavBar
@@ -78,6 +79,7 @@ class TitleBar @JvmOverloads constructor(
         val navigationIcon = a.getDrawable(R.styleable.TitleBar_navigationIcon)
         val navigationContentDescription =
             a.getText(R.styleable.TitleBar_navigationContentDescription)
+        val pageHeader = a.getBoolean(R.styleable.TitleBar_pageHeader, false)
         val titleText = a.getString(R.styleable.TitleBar_title)
         val subtitleText = a.getString(R.styleable.TitleBar_subtitle)
 
@@ -88,6 +90,14 @@ class TitleBar @JvmOverloads constructor(
         toolbar = findViewById(R.id.toolbar)
 
         toolbar.apply {
+            if (pageHeader) {
+                val height = if (resources.configuration.screenHeightDp < 420) {
+                    R.dimen.yejian_compact_header_height
+                } else {
+                    R.dimen.yejian_page_header_height
+                }
+                minimumHeight = resources.getDimensionPixelSize(height)
+            }
             navigationIcon?.let {
                 this.navigationIcon = it
                 this.navigationContentDescription = navigationContentDescription
@@ -186,8 +196,8 @@ class TitleBar @JvmOverloads constructor(
             } else if (!opaque && context.transparentNavBar) {
                 setBackgroundColor(Color.TRANSPARENT)
             } else {
-                setBackgroundColor(context.primaryColor)
-                elevation = context.elevation
+                setBackgroundColor(if (pageHeader) context.backgroundColor else context.primaryColor)
+                elevation = if (pageHeader) 0f else context.elevation
             }
 
             stateListAnimator = null

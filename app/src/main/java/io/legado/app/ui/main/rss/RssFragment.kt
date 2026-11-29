@@ -5,22 +5,30 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.VMBaseFragment
+import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.constant.AppLog
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.databinding.FragmentRssBinding
+import io.legado.app.databinding.ItemYejianBuiltinSourceBinding
+import io.legado.app.databinding.ViewYejianSubscriptionSectionsBinding
+import io.legado.app.help.DefaultData
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.rss.article.ReadRecordDialog
 import io.legado.app.ui.rss.article.RssSortActivity
@@ -43,7 +51,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import io.legado.app.ui.login.SourceLoginActivity
 
 /**
  * 订阅界面
@@ -61,8 +68,17 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
 
     private val binding by viewBinding(FragmentRssBinding::bind)
     override val viewModel by viewModels<RssViewModel>()
-    private val adapter by lazy {
-        RssAdapter(requireContext(), this, this, viewLifecycleOwner.lifecycle)
+    private lateinit var adapter: RssAdapter
+    private lateinit var sections: SubscriptionSectionsAdapter
+    private val builtInSourceIcons by lazy {
+        DefaultData.rssSources.associate { source ->
+            source.sourceUrl to when (source.sourceName) {
+                "源仓库" -> R.drawable.ic_folder_outline
+                "导入" -> R.drawable.ic_import
+                "Meow云" -> R.drawable.ic_cfg_backup
+                else -> R.drawable.ic_bottom_rss_feed
+            }
+        }
     }
     private val searchView: SearchView get() = binding.sourceSearch.root
     private var groupsFlowJob: Job? = null
@@ -73,11 +89,10 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         setSupportToolbar(binding.titleBar.toolbar)
         binding.openRuleSubscription.setOnClickListener { startActivity<RuleSubActivity>() }
-        binding.manageSources.setOnClickListener { startActivity<RssSourceActivity>() }
         initSearchView()
         initRecyclerView()
         initGroupData()
-        upRssFlowJob()
+        upRssFlowJob(searchView.query.toString())
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu) {
@@ -90,8 +105,8 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         super.onCompatOptionsItemSelected(item)
         when (item.itemId) {
             R.id.menu_read_record -> showDialogFragment<ReadRecordDialog>()
-            R.id.menu_rss_config -> startActivity<RssSourceActivity>()
             R.id.menu_rss_star -> startActivity<RssFavoritesActivity>()
+            R.id.menu_subscriptions_manage -> startActivity<RssSourceActivity>()
             else -> if (item.groupId == R.id.menu_group_text) {
                 searchView.setQuery("group:${item.title}", true)
             }
@@ -103,6 +118,12 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         searchView.clearFocus()
     }
 
+    override fun onDestroyView() {
+        groupsMenu = null
+        binding.recyclerView.adapter = null
+        super.onDestroyView()
+    }
+
     private fun upGroupsMenu() = groupsMenu?.transaction { subMenu ->
         subMenu.removeGroup(R.id.menu_group_text)
         groups.forEach {
@@ -112,11 +133,11 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
 
     private fun initSearchView() {
         searchView.applyTint(primaryTextColor)
-        searchView.isSubmitButtonEnabled = true
         searchView.queryHint = getString(R.string.search_rss_source)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+                searchView.clearFocus()
+                return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
@@ -127,10 +148,15 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
     }
 
     private fun initRecyclerView() {
+        adapter = RssAdapter(requireContext(), this, this, viewLifecycleOwner.lifecycle)
         binding.recyclerView.setEdgeEffectColor(primaryColor)
-        (binding.recyclerView.layoutManager as GridLayoutManager).spanCount =
-            (resources.configuration.screenWidthDp / 118).coerceIn(2, 6)
-        binding.recyclerView.adapter = adapter
+        sections = SubscriptionSectionsAdapter()
+        val manager = binding.recyclerView.layoutManager as GridLayoutManager
+        manager.spanCount = (resources.configuration.screenWidthDp / 220).coerceIn(1, 4)
+        binding.recyclerView.adapter = ConcatAdapter(sections, adapter)
+        manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int) = if (position == 0) manager.spanCount else 1
+        }
     }
 
     private fun initGroupData() {
@@ -167,15 +193,60 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
                 AppDatabase.RSS_SOURCE_TABLE_NAME
             ).catch {
                 AppLog.put("订阅界面更新数据出错", it)
-            }.flowOn(IO).collect {
-                binding.emptyState.isVisible = it.isEmpty()
-                binding.manageSources.isVisible = searchKey.isNullOrBlank()
-                binding.tvEmptyMsg.setText(
-                    if (searchKey.isNullOrBlank()) R.string.library_no_subscriptions
-                    else R.string.library_no_matching_sources
-                )
-                adapter.setItems(it)
+            }.flowOn(IO).collect { sources ->
+                val (builtIn, custom) = sources.partition { it.sourceUrl in builtInSourceIcons }
+                sections.update(builtIn, custom.isNotEmpty(), searchKey.isNullOrBlank())
+                adapter.setItems(custom)
             }
+        }
+    }
+
+    private inner class SubscriptionSectionsAdapter : RecyclerView.Adapter<ItemViewHolder>() {
+        private var sources: List<RssSource> = emptyList()
+        private var hasCustom = false
+        private var unfiltered = true
+
+        override fun getItemCount() = 1
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            ItemViewHolder(ViewYejianSubscriptionSectionsBinding.inflate(layoutInflater, parent, false))
+
+        override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {
+            val header = holder.binding as ViewYejianSubscriptionSectionsBinding
+            header.builtInSection.isVisible = sources.isNotEmpty()
+            header.mySubscriptions.isVisible = unfiltered || hasCustom
+            header.tvEmptyMsg.isVisible = !hasCustom && (unfiltered || sources.isEmpty())
+            header.tvEmptyMsg.setText(
+                if (unfiltered) R.string.library_no_subscriptions
+                else R.string.library_no_matching_sources
+            )
+            header.importSubscriptions.isVisible = unfiltered && !hasCustom
+            header.importSubscriptions.setOnClickListener {
+                startActivity<RssSourceActivity> { putExtra(RssSourceActivity.EXTRA_IMPORT_LINK, true) }
+            }
+            renderBuiltInSources(header.builtInSources, sources)
+        }
+
+        fun update(builtIn: List<RssSource>, hasCustomSources: Boolean, showAll: Boolean) {
+            sources = builtIn
+            hasCustom = hasCustomSources
+            unfiltered = showAll
+            notifyItemChanged(0)
+        }
+    }
+
+    private fun renderBuiltInSources(container: ViewGroup, sources: List<RssSource>) {
+        container.removeAllViews()
+        sources.forEach { source ->
+            val tile = ItemYejianBuiltinSourceBinding.inflate(layoutInflater, container, false)
+            tile.sourceName.text = source.sourceName
+            tile.sourceIcon.setImageResource(builtInSourceIcons.getValue(source.sourceUrl))
+            tile.root.setOnClickListener { openRss(source) }
+            tile.root.setOnLongClickListener {
+                adapter.showMenu(tile.root, source)
+                true
+            }
+            container.addView(tile.root)
         }
     }
 
@@ -229,7 +300,7 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
     }
 
     override fun del(rssSource: RssSource) {
-        alert(R.string.draw) {
+        alert(R.string.delete_source) {
             setMessage(getString(R.string.sure_del) + "\n" + rssSource.sourceName)
             noButton()
             yesButton {

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:tools="http://schemas.android.com/tools"
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
@@ -16,6 +15,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/menu_subscriptions_manage"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/library_manage_subscriptions"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_group"
         android:title="@string/group"
         android:icon="@drawable/ic_groups"
@@ -24,12 +29,5 @@
         <menu />
 
     </item>
-
-    <item
-        android:id="@+id/menu_rss_config"
-        android:title="@string/library_manage_subscriptions"
-        android:icon="@drawable/ic_settings"
-        app:showAsAction="always"
-        tools:ignore="AlwaysShowAction" />
 
 </menu>

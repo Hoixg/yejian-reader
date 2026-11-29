@@ -22,13 +22,11 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.databinding.ViewReadMenuBinding
 import io.legado.app.help.config.AppConfig
-import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.Selector
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
 import io.legado.app.lib.theme.buttonDisabledColor
@@ -125,16 +123,14 @@ class ReadMenu @JvmOverloads constructor(
             binding.tvSourceAction.isGone = ReadBook.isLocalBook
             binding.tvCustomBtn.isVisible = ReadBook.bookSource?.customButton == true
             callBack.upSystemUiVisibility()
-            binding.llBrightness.visible(showBrightnessView)
+            binding.fabBrightness.isVisible = showBrightnessView
+            showBrightnessPanel(false)
         }
 
         @SuppressLint("RtlHardcoded")
         override fun onAnimationEnd(animation: Animation) {
             binding.vwMenuBg.setOnClickListener { runMenuOut() }
             callBack.upSystemUiVisibility()
-            if (!LocalConfig.readMenuHelpVersionIsLast) {
-                callBack.showHelp()
-            }
         }
 
         override fun onAnimationRepeat(animation: Animation) = Unit
@@ -142,6 +138,7 @@ class ReadMenu @JvmOverloads constructor(
     private val menuOutListener = object : Animation.AnimationListener {
         override fun onAnimationStart(animation: Animation) {
             isMenuOutAnimating = true
+            showBrightnessPanel(false)
             binding.vwMenuBg.setOnClickListener(null)
         }
 
@@ -168,7 +165,7 @@ class ReadMenu @JvmOverloads constructor(
         if (AppConfig.isNightTheme) {
             fabNightTheme.setImageResource(R.drawable.ic_daytime)
         } else {
-            fabNightTheme.setImageResource(R.drawable.ic_brightness)
+            fabNightTheme.setImageResource(R.drawable.ic_reader_night)
         }
         initAnimation()
         tvCustomBtn.setColorFilter(context.accentColor)
@@ -189,35 +186,24 @@ class ReadMenu @JvmOverloads constructor(
         brightnessBackground.cornerRadius = 16F.dpToPx()
         brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.94f))
         llBrightness.background = brightnessBackground
+        val panelDivider = ColorUtils.blendColors(bgColor, textColor, 0.16f)
         if (AppConfig.isEInkMode) {
             titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)
-            llBottomBg.setBackgroundResource(R.drawable.bg_eink_border_top)
-        } else {
-            llBottomBg.background = GradientDrawable().apply {
-                setColor(bgColor)
-                val radius = 18f.dpToPx()
-                cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-            }
+            vwMenuBg.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
-        val shortcutColor = if (AppConfig.isEInkMode) {
-            bgColor
-        } else {
-            ColorUtils.blendColors(bgColor, context.accentColor, 0.1f)
+        llBottomBg.background = GradientDrawable().apply {
+            setColor(bgColor)
+            cornerRadius = if (AppConfig.isEInkMode) 0f else 26f.dpToPx()
+            setStroke(1.dpToPx(), panelDivider)
         }
-        val shortcutTint = Selector.colorBuild()
-            .setDefaultColor(shortcutColor)
-            .setPressedColor(ColorUtils.blendColors(shortcutColor, textColor, 0.12f))
-            .create()
-        fabSearch.backgroundTintList = shortcutTint
+        toolsDivider.setBackgroundColor(panelDivider)
         fabSearch.setColorFilter(textColor)
-        fabAutoPage.backgroundTintList = shortcutTint
         fabAutoPage.setColorFilter(textColor)
-        fabReplaceRule.backgroundTintList = shortcutTint
         fabReplaceRule.setColorFilter(textColor)
-        fabNightTheme.backgroundTintList = shortcutTint
         fabNightTheme.setColorFilter(textColor)
-        tvPre.setTextColor(textColor)
-        tvNext.setTextColor(textColor)
+        fabBrightness.setColorFilter(textColor)
+        tvPre.setColorFilter(textColor)
+        tvNext.setColorFilter(textColor)
         tvReadProgress.setTextColor(ColorUtils.adjustAlpha(textColor, 0.78f))
         ivCatalog.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
         tvCatalog.setTextColor(textColor)
@@ -395,6 +381,11 @@ class ReadMenu @JvmOverloads constructor(
         }
     }
 
+    private fun showBrightnessPanel(expanded: Boolean) = binding.run {
+        llBrightness.isVisible = expanded && showBrightnessView
+        fabBrightness.setColorFilter(if (llBrightness.isVisible) context.accentColor else textColor)
+    }
+
     private fun brightnessAuto(): Boolean {
         return context.getPrefBoolean("brightnessAuto", true) || !showBrightnessView
     }
@@ -481,6 +472,7 @@ class ReadMenu @JvmOverloads constructor(
                         && ReadBook.curTextChapter?.isPay != true
             sourceMenu.show()
         }
+        fabBrightness.setOnClickListener { showBrightnessPanel(!llBrightness.isVisible) }
         //亮度跟随
         ivBrightnessAuto.setOnClickListener {
             context.putPrefBoolean("brightnessAuto", !brightnessAuto())

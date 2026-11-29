@@ -27,6 +27,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.main.MainViewModel
 import io.legado.app.utils.cnCompare
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
@@ -93,6 +94,7 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
     private var totalRows = 0
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
+        binding.tvEmptyMsg.importLocalEmpty.setOnClickListener { startActivity<ImportBookActivity>() }
         arguments?.let {
             position = it.getInt("position", 0)
             groupId = it.getLong("groupId", -1)
@@ -249,7 +251,7 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
                 if (spanCount >= 2) {
                     totalRows = if (itemCount % spanCount == 0) itemCount / spanCount else itemCount / spanCount + 1
                 }
-                binding.tvEmptyMsg.isGone = itemCount > 0
+                binding.tvEmptyMsg.root.isGone = itemCount > 0
                 binding.refreshLayout.isEnabled = enableRefresh && itemCount > 0
                 booksAdapter.setItems(list)
                 delay(100)

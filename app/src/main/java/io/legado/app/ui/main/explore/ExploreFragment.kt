@@ -5,6 +5,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
+import android.widget.EditText
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.VMBaseFragment
 import io.legado.app.constant.AppLog
+import io.legado.app.constant.BookSourceType
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSourcePart
@@ -30,14 +32,15 @@ import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.utils.applyTint
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChange
+import io.legado.app.utils.hideSoftInput
 import io.legado.app.utils.setEdgeEffectColor
+import io.legado.app.utils.showSoftInput
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.transaction
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,20 +65,47 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
     override val viewModel by viewModels<ExploreViewModel>()
     private val binding by viewBinding(FragmentExploreBinding::bind)
     private val adapter by lazy { ExploreAdapter(requireContext(), this) }
-    private val linearLayoutManager by lazy { LinearLayoutManager(context) }
     private val searchView: SearchView get() = binding.sourceSearch.root
     private val diffItemCallBack = ExploreDiffItemCallBack()
+    private val dataObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            if (positionStart == 0) binding.rvFind.scrollToPosition(0)
+        }
+    }
     private val groups = linkedSetOf<String>()
     private var exploreFlowJob: Job? = null
     private var groupsMenu: SubMenu? = null
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         setSupportToolbar(binding.titleBar.toolbar)
-        binding.manageSources.setOnClickListener { startActivity<BookSourceActivity>() }
+        binding.findBooks.setOnClickListener { startActivity<SearchActivity>() }
+        searchView.isVisible = savedInstanceState?.getBoolean("sourceSearchVisible") == true
+        binding.filterSources.setOnClickListener {
+            if (searchView.isVisible) {
+                searchView.setQuery("", false)
+                searchView.hideSoftInput()
+                searchView.clearFocus()
+                searchView.isVisible = false
+            } else {
+                searchView.isVisible = true
+                searchView.findViewById<EditText>(androidx.appcompat.R.id.search_src_text).showSoftInput()
+            }
+        }
+        binding.importBookSources.setOnClickListener {
+            startActivity<BookSourceActivity> { putExtra(BookSourceActivity.EXTRA_IMPORT_LINK, true) }
+        }
         initSearchView()
         initRecyclerView()
         initGroupData()
-        upExploreData()
+        binding.discoverTypes.setOnCheckedStateChangeListener { _, _ ->
+            upExploreData(searchView.query.toString())
+        }
+        upExploreData(searchView.query.toString())
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (view != null) outState.putBoolean("sourceSearchVisible", searchView.isVisible)
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu) {
@@ -87,11 +117,11 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
 
     private fun initSearchView() {
         searchView.applyTint(primaryTextColor)
-        searchView.isSubmitButtonEnabled = true
-        searchView.queryHint = getString(R.string.screen_find)
+        searchView.queryHint = getString(R.string.yejian_filter_discovery)
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+                searchView.clearFocus()
+                return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
@@ -103,17 +133,9 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
 
     private fun initRecyclerView() {
         binding.rvFind.setEdgeEffectColor(primaryColor)
-        binding.rvFind.layoutManager = linearLayoutManager
+        binding.rvFind.layoutManager = LinearLayoutManager(requireContext())
         binding.rvFind.adapter = adapter
-        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-
-            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-                super.onItemRangeInserted(positionStart, itemCount)
-                if (positionStart == 0) {
-                    binding.rvFind.scrollToPosition(0)
-                }
-            }
-        })
+        adapter.registerAdapterDataObserver(dataObserver)
     }
 
     private fun initGroupData() {
@@ -130,13 +152,20 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
                     groups.clear()
                     groups.addAll(it)
                     upGroupsMenu()
-                    delay(500)
                 }
         }
     }
 
     private fun upExploreData(searchKey: String? = null) {
         exploreFlowJob?.cancel()
+        val sourceType = when (binding.discoverTypes.checkedChipId) {
+            R.id.discover_text -> BookSourceType.default
+            R.id.discover_images -> BookSourceType.image
+            R.id.discover_video -> BookSourceType.video
+            R.id.discover_audio -> BookSourceType.audio
+            R.id.discover_files -> BookSourceType.file
+            else -> null
+        }
         exploreFlowJob = viewLifecycleOwner.lifecycleScope.launch {
             when {
                 searchKey.isNullOrBlank() -> {
@@ -157,15 +186,18 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
                 AppDatabase.BOOK_SOURCE_TABLE_NAME
             ).catch {
                 AppLog.put("发现界面更新数据出错", it)
-            }.conflate().flowOn(IO).collect {
-                binding.emptyState.isVisible = it.isEmpty()
-                binding.manageSources.isVisible = searchKey.isNullOrBlank()
+            }.conflate().flowOn(IO).collect { sources ->
+                val visible = if (sourceType == null) sources else sources.filter { it.bookSourceType == sourceType }
+                binding.emptyState.isVisible = visible.isEmpty()
+                binding.importBookSources.isVisible = sources.isEmpty() && searchKey.isNullOrBlank()
                 binding.tvEmptyMsg.setText(
-                    if (searchKey.isNullOrBlank()) R.string.library_no_discovery_sources
-                    else R.string.library_no_matching_sources
+                    when {
+                        sources.isNotEmpty() -> R.string.yejian_empty_discovery_filtered
+                        searchKey.isNullOrBlank() -> R.string.library_no_discovery_sources
+                        else -> R.string.library_no_matching_sources
+                    }
                 )
-                adapter.setItems(it, diffItemCallBack)
-                delay(500)
+                adapter.setItems(visible, diffItemCallBack)
             }
         }
     }
@@ -182,6 +214,13 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
         super.onPause()
     }
 
+    override fun onDestroyView() {
+        groupsMenu = null
+        adapter.unregisterAdapterDataObserver(dataObserver)
+        binding.rvFind.adapter = null
+        super.onDestroyView()
+    }
+
     private fun upGroupsMenu() = groupsMenu?.transaction { subMenu ->
         subMenu.removeGroup(R.id.menu_group_text)
         groups.forEach {
@@ -194,8 +233,12 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
 
     override fun onCompatOptionsItemSelected(item: MenuItem) {
         super.onCompatOptionsItemSelected(item)
-        if (item.groupId == R.id.menu_group_text) {
-            searchView.setQuery("group:${item.title}", true)
+        when {
+            item.itemId == R.id.menu_discovery_manage_sources -> startActivity<BookSourceActivity>()
+            item.groupId == R.id.menu_group_text -> {
+                searchView.isVisible = true
+                searchView.setQuery("group:${item.title}", true)
+            }
         }
     }
 
@@ -223,7 +266,7 @@ class ExploreFragment() : VMBaseFragment<ExploreViewModel>(R.layout.fragment_exp
     }
 
     override fun deleteSource(source: BookSourcePart) {
-        alert(R.string.draw) {
+        alert(R.string.delete_source) {
             setMessage(getString(R.string.sure_del) + "\n" + source.bookSourceName)
             noButton()
             yesButton {

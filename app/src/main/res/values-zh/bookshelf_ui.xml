@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bookshelf_layout_family_list">列表</string>
+    <string name="bookshelf_layout_family_grid">网格</string>
+    <string name="bookshelf_layout_standard">标准</string>
+    <string name="bookshelf_layout_compact">紧凑</string>
+    <string name="bookshelf_layout_columns">%d 列</string>
+    <string name="bookshelf_apply_layout">应用</string>
     <string name="bookshelf_add_books">添加书籍</string>
     <string name="bookshelf_display_options">显示选项</string>
     <string name="bookshelf_menu_actions">书架操作</string>

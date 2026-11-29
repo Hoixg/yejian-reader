@@ -18,8 +18,8 @@
         android:id="@+id/ll_chapter_base_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
-        android:elevation="5dp"
+        android:background="@color/yejian_search_surface"
+        android:minHeight="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="10dp"
@@ -29,7 +29,7 @@
         <TextView
             android:id="@+id/tv_current_chapter_info"
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:ellipsize="middle"
@@ -38,12 +38,12 @@
             android:paddingRight="10dp"
             android:singleLine="true"
             android:textColor="@color/primaryText"
-            android:textSize="12sp" />
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/iv_chapter_top"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/go_to_top"
             android:src="@drawable/ic_arrow_drop_up"
@@ -53,8 +53,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/iv_chapter_bottom"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/go_to_bottom"
             android:src="@drawable/ic_arrow_drop_down"

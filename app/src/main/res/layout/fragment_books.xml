@@ -23,20 +23,14 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <TextView
+    <include
         android:id="@+id/tv_empty_msg"
-        android:layout_width="wrap_content"
+        layout="@layout/view_yejian_empty_books"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_margin="16dp"
-        android:gravity="center"
-        android:drawableTop="@drawable/ic_bottom_books"
-        android:drawablePadding="10dp"
-        android:textColor="@color/secondaryText"
-        android:textSize="15sp"
-        android:text="@string/bookshelf_empty"
-        android:visibility="gone"
-        tools:text="TextView" />
+        android:layout_gravity="top"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="16dp" />
 
 </FrameLayout>
 

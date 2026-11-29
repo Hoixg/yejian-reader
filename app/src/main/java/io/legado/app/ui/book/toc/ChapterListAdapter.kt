@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import io.legado.app.R
 import io.legado.app.base.adapter.DiffRecyclerAdapter
@@ -14,7 +15,6 @@ import io.legado.app.databinding.ItemChapterListBinding
 import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.coroutine.Coroutine
-import io.legado.app.lib.theme.ThemeUtils
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.gone
@@ -128,23 +128,18 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
             val cached = callback.isLocalBook
                     || item.isVolume
                     || cacheFileNames.contains(item.getFileName())
+            tvChapterItem.isActivated = isDur
+            tvChapterItem.isSelected = item.isVolume
+            ViewCompat.setStateDescription(
+                tvChapterItem,
+                if (isDur) context.getString(R.string.reader_current_chapter) else null
+            )
+            tvChapterName.setTextColor(
+                if (isDur) context.accentColor else context.getCompatColor(R.color.primaryText)
+            )
+            tvChapterName.text = getDisplayTitle(item)
+            upHasCache(binding, isDur, cached)
             if (payloads.isEmpty()) {
-                if (isDur) {
-                    tvChapterName.setTextColor(context.accentColor)
-                } else {
-                    tvChapterName.setTextColor(context.getCompatColor(R.color.primaryText))
-                }
-                tvChapterName.text = getDisplayTitle(item)
-                if (item.isVolume) {
-                    //卷名，如第一卷 突出显示
-                    tvChapterItem.setBackgroundColor(context.getCompatColor(R.color.btn_bg_press))
-                } else {
-                    //普通章节 保持不变
-                    tvChapterItem.background =
-                        ThemeUtils.resolveDrawable(context, android.R.attr.selectableItemBackground)
-                }
-
-                //卷名不显示 去掉了 !item.isVolume，让卷名也显示
                 if (!item.tag.isNullOrEmpty()) {
                     //更新时间规则
                     tvTag.text = item.tag
@@ -165,11 +160,6 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
                 } else {
                     ivLocked.gone()
                 }
-
-                upHasCache(binding, isDur, cached)
-            } else {
-                tvChapterName.text = getDisplayTitle(item)
-                upHasCache(binding, isDur, cached)
             }
         }
     }
@@ -190,12 +180,9 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
 
     private fun upHasCache(binding: ItemChapterListBinding, isDur: Boolean, cached: Boolean) =
         binding.apply {
-            ivChecked.setImageResource(R.drawable.ic_outline_cloud_24)
-            ivChecked.visible(!cached)
-            if (isDur) {
-                ivChecked.setImageResource(R.drawable.ic_check)
-                ivChecked.visible()
-            }
+            ivChecked.setImageResource(if (isDur) R.drawable.ic_check else R.drawable.ic_outline_cloud_24)
+            ivChecked.setColorFilter(if (isDur) context.accentColor else context.getCompatColor(R.color.secondaryText))
+            ivChecked.visible(isDur || !cached)
         }
 
     interface Callback {

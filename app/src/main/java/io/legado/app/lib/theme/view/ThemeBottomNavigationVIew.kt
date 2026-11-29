@@ -18,7 +18,6 @@ import io.legado.app.lib.theme.transparentNavBar
 import io.legado.app.ui.widget.text.BadgeView
 import io.legado.app.utils.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
-import io.legado.app.lib.theme.elevation
 
 class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
     BottomNavigationView(context, attrs) {
@@ -30,7 +29,7 @@ class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
             setBackgroundColor(Color.TRANSPARENT)
         } else {
             setBackgroundColor(bgColor)
-            elevation = context.elevation
+            elevation = 0f
         }
         val textIsDark = ColorUtils.isColorLight(bgColor)
         val textColor = context.getSecondaryTextColor(textIsDark)
@@ -46,7 +45,7 @@ class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
         isItemActiveIndicatorEnabled = showIndicator
         if (showIndicator) {
             itemActiveIndicatorColor =
-                ColorStateList.valueOf(ColorUtils.blendColors(bgColor, accentColor, 0.13f))
+                ColorStateList.valueOf(ColorUtils.blendColors(bgColor, accentColor, 0.17f))
         } else {
             itemBackground = Color.TRANSPARENT.toDrawable()
         }

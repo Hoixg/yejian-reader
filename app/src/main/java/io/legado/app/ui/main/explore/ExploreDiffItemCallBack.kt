@@ -11,7 +11,9 @@ class ExploreDiffItemCallBack : DiffUtil.ItemCallback<BookSourcePart>() {
     }
 
     override fun areContentsTheSame(oldItem: BookSourcePart, newItem: BookSourcePart): Boolean {
-        return oldItem.bookSourceName == newItem.bookSourceName
+        return oldItem.bookSourceName == newItem.bookSourceName &&
+            oldItem.bookSourceType == newItem.bookSourceType &&
+            oldItem.bookSourceGroup == newItem.bookSourceGroup
     }
 
 }

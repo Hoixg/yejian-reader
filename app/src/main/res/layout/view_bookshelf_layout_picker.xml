@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/layout_family"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/family_list"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/bookshelf_layout_family_list" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/family_grid"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/bookshelf_layout_family_grid" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/list_styles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/list_regular"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/bookshelf_layout_standard" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/list_compact"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/bookshelf_layout_compact" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/grid_columns"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/grid_columns_2"
+            style="@style/Widget.Yejian.ThemeSegment" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/grid_columns_3"
+            style="@style/Widget.Yejian.ThemeSegment" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/grid_columns_4"
+            style="@style/Widget.Yejian.ThemeSegment" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/grid_columns_5"
+            style="@style/Widget.Yejian.ThemeSegment" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/grid_columns_6"
+            style="@style/Widget.Yejian.ThemeSegment" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <FrameLayout
+        android:id="@+id/preview_host"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="noHideDescendants" />
+
+</merge>

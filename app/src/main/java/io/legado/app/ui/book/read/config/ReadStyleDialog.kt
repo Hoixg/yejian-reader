@@ -51,12 +51,13 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     }
     private val fontWeights by lazy { resources.getStringArray(R.array.text_font_weight) }
     private val indents by lazy { resources.getStringArray(R.array.indent) }
+    private val lineSpacingRange = ReadBookConfig.MIN_LINE_SPACING..20
 
     override fun onStart() {
         super.onStart()
         dialog?.window?.run {
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setBackgroundDrawableResource(R.color.background_menu)
+            setBackgroundDrawableResource(android.R.color.transparent)
             decorView.setPadding(0, 0, 0, 0)
             val attr = attributes
             attr.dimAmount = 0.0f
@@ -69,8 +70,10 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) = binding.run {
         (activity as ReadBookActivity).bottomDialog++
         initReaderSettingsHeader(panelHeader, R.string.reader_settings)
-        settingsTabs.setOnCheckedChangeListener { _, checkedId -> showTab(checkedId) }
-        showTab(settingsTabs.checkedRadioButtonId)
+        settingsTabs.addOnButtonCheckedListener { _, checkedId, checked ->
+            if (checked) showTab(checkedId)
+        }
+        showTab(settingsTabs.checkedButtonId)
         initView()
         shareLayout.isChecked = ReadBookConfig.shareLayout
         upView()
@@ -85,7 +88,12 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     }
 
     private fun initView() = binding.run {
-        rootView.setBackgroundColor(requireContext().bottomBackground)
+        rootView.background = GradientDrawable().apply {
+            setColor(requireContext().bottomBackground)
+            val radius = 26f.dpToPx()
+            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        }
+        rootView.clipToOutline = true
         letterSpacing.valueFormat = { ((it - 50) / 100f).toString() }
         paragraphSpacing.valueFormat = { (it / 10f).toString() }
         styleAdapter = StyleAdapter()
@@ -110,6 +118,12 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     }
 
     private fun initViewEvent() = binding.run {
+        toggleTypeDetails.setOnClickListener {
+            typeDetails.isVisible = !typeDetails.isVisible
+            toggleTypeDetails.setIconResource(
+                if (typeDetails.isVisible) R.drawable.ic_expand_less else R.drawable.ic_expand_more
+            )
+        }
         editPalette.setOnClickListener {
             showBgTextConfig(ReadBookConfig.styleSelect.coerceAtLeast(0))
         }
@@ -198,7 +212,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
 
     private fun changeLineSpacing(step: Int) {
         ReadBookConfig.lineSpacingExtra =
-            (ReadBookConfig.lineSpacingExtra.coerceIn(0, 20) + step).coerceIn(0, 20)
+            (ReadBookConfig.lineSpacingExtra.coerceIn(lineSpacingRange) + step).coerceIn(lineSpacingRange)
         updateSteppers()
         postEvent(EventBus.UP_CONFIG, arrayListOf(8, 5))
     }
@@ -207,11 +221,11 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         val size = ReadBookConfig.textSize
         val spacing = ReadBookConfig.lineSpacingExtra
         textSizeValue.text = size.toString()
-        lineSpacingValue.text = ((spacing - 10) / 10f).toString()
+        lineSpacingValue.text = ((spacing - lineSpacingRange.first) / lineSpacingRange.first.toFloat()).toString()
         textSizeDecrease.setStepEnabled(size > 5)
         textSizeIncrease.setStepEnabled(size < 50)
-        lineSpacingDecrease.setStepEnabled(spacing > 0)
-        lineSpacingIncrease.setStepEnabled(spacing < 20)
+        lineSpacingDecrease.setStepEnabled(spacing > lineSpacingRange.first)
+        lineSpacingIncrease.setStepEnabled(spacing < lineSpacingRange.last)
     }
 
     private fun TextView.setStepEnabled(enabled: Boolean) {

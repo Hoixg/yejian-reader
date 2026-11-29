@@ -83,7 +83,7 @@ object ChapterProvider {
         private set
 
     @JvmStatic
-    var lineSpacingExtra = 0f
+    var lineSpacingExtra = 1f
         private set
 
     @JvmStatic
@@ -183,7 +183,7 @@ object ChapterProvider {
 //            reviewPaint.textAlign = Paint.Align.CENTER
         }
         //间距
-        lineSpacingExtra = ReadBookConfig.lineSpacingExtra / 10f
+        lineSpacingExtra = ReadBookConfig.lineSpacingExtra.toFloat() / ReadBookConfig.MIN_LINE_SPACING
         paragraphSpacing = ReadBookConfig.paragraphSpacing
         titleTopSpacing = ReadBookConfig.titleTopSpacing.dpToPx()
         titleBottomSpacing = ReadBookConfig.titleBottomSpacing.dpToPx()

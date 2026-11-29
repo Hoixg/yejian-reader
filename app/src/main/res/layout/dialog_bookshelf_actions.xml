@@ -46,51 +46,11 @@
 
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfShortcut"
-                android:id="@+id/add_books"
-                android:drawableTop="@drawable/ic_add"
-                android:text="@string/bookshelf_add_books" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfShortcut"
-                android:id="@+id/menu_bookshelf_layout"
-                android:layout_marginStart="10dp"
-                android:drawableTop="@drawable/ic_view_quilt"
-                android:text="@string/bookshelf_layout" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/add_options"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_add_local"
-                android:drawableStart="@drawable/ic_import"
-                android:text="@string/book_local" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_remote"
-                android:drawableStart="@drawable/ic_add_online"
-                android:text="@string/add_remote_book" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_add_url"
-                android:drawableStart="@drawable/ic_add_online"
-                android:text="@string/add_url" />
-
-        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BookshelfActionRow"
+            android:id="@+id/menu_bookshelf_layout"
+            android:drawableStart="@drawable/ic_view_quilt"
+            android:text="@string/bookshelf_layout" />
 
         <View
             android:layout_width="match_parent"
@@ -118,43 +78,21 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/BookshelfActionRow"
-            android:id="@+id/more_actions"
-            android:drawableEnd="@drawable/ic_expand_more"
-            android:text="@string/bookshelf_more_actions"
-            android:drawableStart="@drawable/ic_more" />
+            android:id="@+id/menu_download"
+            android:drawableStart="@drawable/ic_download_line"
+            android:text="@string/cache_export" />
 
-        <LinearLayout
-            android:id="@+id/secondary_actions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BookshelfActionRow"
+            android:id="@+id/menu_import_bookshelf"
+            android:drawableStart="@drawable/ic_import"
+            android:text="@string/import_bookshelf" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_download"
-                android:drawableStart="@drawable/ic_download_line"
-                android:text="@string/cache_export" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_import_bookshelf"
-                android:drawableStart="@drawable/ic_import"
-                android:text="@string/import_bookshelf" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_export_bookshelf"
-                android:drawableStart="@drawable/ic_export"
-                android:text="@string/export_bookshelf" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/BookshelfActionRow"
-                android:id="@+id/menu_log"
-                android:drawableStart="@drawable/ic_cfg_about"
-                android:text="@string/log" />
-
-        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/BookshelfActionRow"
+            android:id="@+id/menu_export_bookshelf"
+            android:drawableStart="@drawable/ic_export"
+            android:text="@string/export_bookshelf" />
 
     </LinearLayout>
 

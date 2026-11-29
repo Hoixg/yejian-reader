@@ -3,6 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/menu_discovery_manage_sources"
+        android:icon="@drawable/ic_cfg_source"
+        android:title="@string/book_source_manage"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_group"
         android:title="@string/group"
         android:icon="@drawable/ic_groups"

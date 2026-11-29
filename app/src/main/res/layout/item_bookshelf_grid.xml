@@ -5,7 +5,6 @@
     android:id="@+id/cv_content"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_library_card"
     android:foreground="@drawable/bg_item_focused_on_tv"
     android:clickable="true"
     android:focusable="true"
@@ -75,14 +74,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:ellipsize="end"
-            android:gravity="top|center_horizontal"
+            android:gravity="top|start"
             android:includeFontPadding="false"
             android:lines="2"
             android:scrollbars="none"
             android:text="@string/book_name"
             android:textColor="@color/primaryText"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             tools:ignore="RtlHardcoded,RtlSymmetry" />
 
     </LinearLayout>

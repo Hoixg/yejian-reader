@@ -80,12 +80,8 @@ abstract class BaseReadBookActivity :
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         binding.navigationBar.setBackgroundColor(bottomBackground)
-        if (!LocalConfig.readHelpVersionIsLast) {
-            if (isTv) {
-                showCustomPageKeyConfig()
-            } else {
-                showClickRegionalConfig()
-            }
+        if (isTv && !LocalConfig.readHelpVersionIsLast) {
+            showCustomPageKeyConfig()
         }
     }
 

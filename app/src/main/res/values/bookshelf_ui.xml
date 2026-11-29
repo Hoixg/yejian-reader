@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bookshelf_layout_family_list">List</string>
+    <string name="bookshelf_layout_family_grid">Grid</string>
+    <string name="bookshelf_layout_standard">Standard</string>
+    <string name="bookshelf_layout_compact">Compact</string>
+    <string name="bookshelf_layout_columns">%d cols</string>
+    <string name="bookshelf_apply_layout">Apply</string>
     <string name="bookshelf_add_books">Add books</string>
     <string name="bookshelf_display_options">Display options</string>
     <string name="bookshelf_menu_actions">Bookshelf actions</string>

@@ -7,11 +7,8 @@
     android:gravity="center"
     android:orientation="vertical"
     android:focusable="true"
-    android:layout_marginStart="16dp"
-    android:layout_marginTop="5dp"
-    android:layout_marginEnd="16dp"
-    android:layout_marginBottom="5dp"
-    android:background="@drawable/bg_library_card"
+    android:layout_marginStart="20dp"
+    android:layout_marginEnd="20dp"
     android:foreground="@drawable/bg_item_focused_on_tv">
 
     <LinearLayout
@@ -19,35 +16,51 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
-        android:minHeight="58dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
+        android:minHeight="64dp"
+        android:paddingStart="2dp"
+        android:paddingEnd="0dp"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
         <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:id="@+id/iv_source_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginEnd="10dp"
             android:background="@drawable/bg_library_tint"
             android:importantForAccessibility="no"
-            android:padding="8dp"
+            android:padding="9dp"
             android:src="@drawable/ic_cfg_source"
             app:tint="@color/accent" />
 
-        <TextView
-            android:id="@+id/tv_name"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/primaryText"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="起点中文" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/tv_source_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
 
         <io.legado.app.ui.widget.anima.RotateLoading
             android:id="@+id/rotate_loading"
@@ -66,6 +79,15 @@
             android:src="@drawable/ic_library_next"
             app:tint="@color/secondaryText"
             android:importantForAccessibility="no" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/source_options"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/more_menu"
+            app:srcCompat="@drawable/ic_more_vert"
+            app:tint="?attr/colorOnSurfaceVariant" />
 
     </LinearLayout>
 
@@ -91,5 +113,9 @@
             app:showDivider="middle" />
 
     </FrameLayout>
+
+    <View
+        style="@style/Widget.Yejian.Divider"
+        android:layout_marginStart="52dp" />
 
 </LinearLayout>

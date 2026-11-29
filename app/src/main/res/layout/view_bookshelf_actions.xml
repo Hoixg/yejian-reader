@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bookshelf_actions"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/resume_card"
+        style="@style/Widget.Material3.CardView.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:clipToOutline="true"
+        android:focusable="true"
+        app:cardBackgroundColor="@color/yejian_hero_start"
+        app:cardCornerRadius="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_yejian_hero"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:minHeight="166dp"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/resume_caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/yejian_recent_reading"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                    android:textColor="@color/yejian_hero_muted"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/resume_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/yejian_find_books"
+                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+                    android:textColor="@color/yejian_hero_text" />
+
+                <TextView
+                    android:id="@+id/resume_chapter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/yejian_search_books"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="@color/yejian_hero_muted" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/resume_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_yejian_hero_action"
+                    android:drawableEnd="@drawable/ic_library_next"
+                    android:drawablePadding="5dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="36dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="8dp"
+                    android:text="@string/search"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:textColor="@color/yejian_hero_cta_text"
+                    app:drawableTint="@color/yejian_hero_cta_text" />
+
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="82dp"
+                android:layout_height="112dp"
+                android:importantForAccessibility="noHideDescendants">
+
+                <ImageView
+                    android:id="@+id/resume_placeholder"
+                    android:layout_width="78dp"
+                    android:layout_height="78dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_yejian_hero_icon"
+                    android:padding="19dp"
+                    android:src="@drawable/ic_bottom_books_e"
+                    app:tint="@color/yejian_hero_text" />
+
+                <io.legado.app.ui.widget.image.CoverImageView
+                    android:id="@+id/resume_cover"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_yejian_hero_cover"
+                    android:clipToOutline="true"
+                    android:elevation="4dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+            </FrameLayout>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        style="@style/Widget.Yejian.SectionTitle"
+        android:layout_marginTop="6dp"
+        android:text="@string/yejian_collection" />
+
+</LinearLayout>

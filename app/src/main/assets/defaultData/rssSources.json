@@ -1,15 +1,5 @@
 [
   {
-    "customOrder": 2,
-    "enableJs": true,
-    "enabled": true,
-    "singleUrl": true,
-    "sourceGroup": "legado",
-    "sourceIcon": "https://gitee.com/lyc486/yuedu/raw/master/yuque.png",
-    "sourceName": "使用说明",
-    "sourceUrl": "https://www.yuque.com/legado"
-  },
-  {
     "cacheFirst": false,
     "contentBlacklist": ".+abe.ymmiyun.com.+,.+star.xfztgxt.com.+,.+jjpp.lmtjapi.com.+",
     "customOrder": 3,

@@ -13,6 +13,33 @@
         android:id="@+id/panel_header"
         layout="@layout/reader_settings_panel_header" />
 
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/settings_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        app:checkedButton="@id/tab_type"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tab_type"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/reader_tab_type" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tab_colors"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/reader_tab_colors" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tab_page"
+            style="@style/Widget.Yejian.ThemeSegment"
+            android:text="@string/reader_tab_page" />
+
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/panel_scroll"
         android:layout_width="match_parent"
@@ -123,76 +150,98 @@
                     android:text="@string/text_font"
                     android:drawableEnd="@drawable/ic_reader_settings_next" />
 
-                <LinearLayout
-                    style="@style/ReaderSettingsRow"
-                    android:id="@+id/font_weight"
-                    android:paddingHorizontal="20dp"
-                    android:background="?attr/selectableItemBackground">
-
-                    <TextView
-                        style="@style/ReaderSettingsLabel"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:text="@string/reader_font_weight" />
-
-                    <TextView
-                        style="@style/ReaderSettingsValue"
-                        android:id="@+id/font_weight_value"
-                        android:drawableEnd="@drawable/ic_reader_settings_next" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/ReaderSettingsRow"
-                    android:id="@+id/text_indent"
-                    android:paddingHorizontal="20dp"
-                    android:background="?attr/selectableItemBackground">
-
-                    <TextView
-                        style="@style/ReaderSettingsLabel"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:text="@string/text_indent" />
-
-                    <TextView
-                        style="@style/ReaderSettingsValue"
-                        android:id="@+id/text_indent_value"
-                        android:drawableEnd="@drawable/ic_reader_settings_next" />
-
-                </LinearLayout>
-
-                <TextView
-                    style="@style/ReaderSettingsAction"
-                    android:id="@+id/chinese_converter"
-                    android:paddingHorizontal="20dp"
-                    android:text="@string/chinese_converter"
-                    android:drawableEnd="@drawable/ic_reader_settings_next" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="20dp"
-                    android:background="@color/divider" />
-
-                <io.legado.app.ui.widget.DetailSeekBar
-                    android:id="@+id/letter_spacing"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/toggle_type_details"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:gravity="start|center_vertical"
                     android:minHeight="48dp"
-                    app:isBottomBackground="true"
-                    app:max="100"
-                    app:title="@string/text_letter_spacing" />
+                    android:text="@string/reader_type_details"
+                    app:icon="@drawable/ic_expand_more"
+                    app:iconGravity="end" />
 
-                <io.legado.app.ui.widget.DetailSeekBar
-                    android:id="@+id/paragraph_spacing"
+                <LinearLayout
+                    android:id="@+id/type_details"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:minHeight="48dp"
-                    app:isBottomBackground="true"
-                    app:max="20"
-                    app:title="@string/paragraph_size" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        style="@style/ReaderSettingsRow"
+                        android:id="@+id/font_weight"
+                        android:paddingHorizontal="20dp"
+                        android:background="?attr/selectableItemBackground">
+
+                        <TextView
+                            style="@style/ReaderSettingsLabel"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/reader_font_weight" />
+
+                        <TextView
+                            style="@style/ReaderSettingsValue"
+                            android:id="@+id/font_weight_value"
+                            android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/ReaderSettingsRow"
+                        android:id="@+id/text_indent"
+                        android:paddingHorizontal="20dp"
+                        android:background="?attr/selectableItemBackground">
+
+                        <TextView
+                            style="@style/ReaderSettingsLabel"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/text_indent" />
+
+                        <TextView
+                            style="@style/ReaderSettingsValue"
+                            android:id="@+id/text_indent_value"
+                            android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/ReaderSettingsAction"
+                        android:id="@+id/chinese_converter"
+                        android:paddingHorizontal="20dp"
+                        android:text="@string/chinese_converter"
+                        android:drawableEnd="@drawable/ic_reader_settings_next" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="20dp"
+                        android:background="@color/divider" />
+
+                    <io.legado.app.ui.widget.DetailSeekBar
+                        android:id="@+id/letter_spacing"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20dp"
+                        android:minHeight="48dp"
+                        app:isBottomBackground="true"
+                        app:max="100"
+                        app:title="@string/text_letter_spacing" />
+
+                    <io.legado.app.ui.widget.DetailSeekBar
+                        android:id="@+id/paragraph_spacing"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20dp"
+                        android:minHeight="48dp"
+                        app:isBottomBackground="true"
+                        app:max="20"
+                        app:title="@string/paragraph_size" />
+
+                </LinearLayout>
 
             </LinearLayout>
             <LinearLayout
@@ -275,33 +324,5 @@
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
-
-    <RadioGroup
-        android:id="@+id/settings_tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_reader_settings_stepper"
-        android:checkedButton="@id/tab_type"
-        android:orientation="horizontal"
-        android:padding="4dp">
-
-        <RadioButton
-            style="@style/ReaderSettingsTab"
-            android:id="@+id/tab_type"
-            android:text="@string/reader_tab_type" />
-
-        <RadioButton
-            style="@style/ReaderSettingsTab"
-            android:id="@+id/tab_colors"
-            android:text="@string/reader_tab_colors" />
-
-        <RadioButton
-            style="@style/ReaderSettingsTab"
-            android:id="@+id/tab_page"
-            android:text="@string/reader_tab_page" />
-
-    </RadioGroup>
 
 </LinearLayout>

@@ -41,6 +41,7 @@ import androidx.core.graphics.drawable.toDrawable
 object ReadBookConfig {
     const val configFileName = "readConfig.json"
     const val shareConfigFileName = "shareReadConfig.json"
+    const val MIN_LINE_SPACING = 10
     val configFilePath = FileUtils.getPath(appCtx.filesDir, configFileName)
     val shareConfigFilePath = FileUtils.getPath(appCtx.filesDir, shareConfigFileName)
     val configList: ArrayList<Config> = arrayListOf()
@@ -285,9 +286,9 @@ object ReadBookConfig {
         }
 
     var lineSpacingExtra: Int
-        get() = config.lineSpacingExtra
+        get() = config.effectiveLineSpacing
         set(value) {
-            config.lineSpacingExtra = value
+            config.lineSpacingExtra = value.coerceAtLeast(MIN_LINE_SPACING)
         }
 
     var paragraphSpacing: Int
@@ -559,7 +560,7 @@ object ReadBookConfig {
         var textBold: Int = 0,//是否粗体字 0:正常, 1:粗体, 2:细体
         var textSize: Int = 20,//文字大小
         var letterSpacing: Float = 0.1f,//字间距
-        var lineSpacingExtra: Int = 12,//行间距
+        var lineSpacingExtra: Int = 12,//行高倍率，以 10 表示一行
         var paragraphSpacing: Int = 2,//段距
         var titleMode: Int = 0,//标题位置 0:居左 1:居中 2:隐藏
         var titleSize: Int = 0,
@@ -592,6 +593,8 @@ object ReadBookConfig {
         var headerMode: Int = 0,
         var footerMode: Int = 0
     ) {
+
+        val effectiveLineSpacing: Int get() = lineSpacingExtra.coerceAtLeast(MIN_LINE_SPACING)
 
         @Transient
         private var textColorIntEInk = -1

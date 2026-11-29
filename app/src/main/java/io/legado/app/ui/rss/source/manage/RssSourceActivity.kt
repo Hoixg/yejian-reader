@@ -60,6 +60,10 @@ class RssSourceActivity : VMBaseActivity<ActivityRssSourceBinding, RssSourceView
     SelectActionBar.CallBack,
     RssSourceAdapter.CallBack {
 
+    companion object {
+        const val EXTRA_IMPORT_LINK = "importRssSourceLink"
+    }
+
     override val binding by viewBinding(ActivityRssSourceBinding::inflate)
     override val viewModel by viewModels<RssSourceViewModel>()
     private val importRecordKey = "rssSourceRecordKey"
@@ -117,6 +121,9 @@ class RssSourceActivity : VMBaseActivity<ActivityRssSourceBinding, RssSourceView
         initGroupFlow()
         upSourceFlow()
         initSelectActionBar()
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_IMPORT_LINK, false)) {
+            showImportDialog()
+        }
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {

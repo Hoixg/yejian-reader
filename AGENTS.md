@@ -23,5 +23,6 @@
 ## 云端 Release APK
 
 - 在 GitHub Actions 手动运行 `Release APK`。构建任务使用仓库的 `RELEASE_KEY_STORE`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` 和 `RELEASE_STORE_PASSWORD` 签名配置。
-- 云端默认跳过 R8 和资源缩减以加快出包。需要更小的 APK 时，在手动运行表单勾选 `optimize_apk`。直接运行 Gradle Release 任务时默认启用压缩。
+- `Test Build` 自动运行 Debug 构建和 JVM 单元测试，产物名为 `yejian-debug`。需要签名正式包时手动运行 `Release APK`。
+- 云端 Release 默认跳过 R8、资源缩减和 Release Lint。需要更小的包时勾选 `optimize_apk`，需要额外静态检查时勾选 `check_lint`。直接运行 Gradle Release 任务时默认启用压缩和 Release Lint。
 - 从 Actions 的 `yejian-release` 构建产物获取 APK。持续使用同一签名密钥，以便后续安装包覆盖升级。

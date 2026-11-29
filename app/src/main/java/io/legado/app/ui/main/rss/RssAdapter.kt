@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import com.bumptech.glide.request.RequestOptions
@@ -35,6 +36,8 @@ class RssAdapter(
     ) {
         binding.apply {
             tvName.text = item.sourceName
+            tvSourceGroup.text = item.sourceGroup
+            tvSourceGroup.isVisible = !item.sourceGroup.isNullOrBlank()
             val options = RequestOptions()
                 .set(OkHttpModelLoader.sourceOriginOption, item.sourceUrl)
             ImageLoader.load(fragment, lifecycle, item.sourceIcon)
@@ -49,19 +52,22 @@ class RssAdapter(
     override fun registerListener(holder: ItemViewHolder, binding: ItemRssBinding) {
         binding.apply {
             root.setOnClickListener {
-                getItemByLayoutPosition(holder.layoutPosition)?.let {
+                getItemByLayoutPosition(holder.bindingAdapterPosition)?.let {
                     callBack.openRss(it)
                 }
             }
+            sourceOptions.setOnClickListener {
+                getItemByLayoutPosition(holder.bindingAdapterPosition)?.let { showMenu(sourceOptions, it) }
+            }
             root.onLongClick {
-                getItemByLayoutPosition(holder.layoutPosition)?.let {
-                    showMenu(ivIcon, it)
+                getItemByLayoutPosition(holder.bindingAdapterPosition)?.let {
+                    showMenu(sourceOptions, it)
                 }
             }
         }
     }
 
-    private fun showMenu(view: View, rssSource: RssSource) {
+    fun showMenu(view: View, rssSource: RssSource) {
         val popupMenu = PopupMenu(context, view)
         popupMenu.inflate(R.menu.rss_main_item)
         popupMenu.menu.findItem(R.id.menu_login).isVisible = !rssSource.loginUrl.isNullOrBlank()

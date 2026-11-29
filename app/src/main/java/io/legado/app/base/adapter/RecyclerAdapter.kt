@@ -400,10 +400,10 @@ abstract class RecyclerAdapter<ITEM, VB : ViewBinding>(protected val context: Co
         position: Int,
         payloads: MutableList<Any>
     ) {
-        if (!isHeader(holder.layoutPosition) && !isFooter(holder.layoutPosition)) {
+        if (!isHeader(position) && !isFooter(position)) {
             registerListener(holder, (holder.binding as VB))
             registerItemListener(holder)
-            getItemByLayoutPosition(holder.layoutPosition)?.let { item ->
+            getItemByLayoutPosition(position)?.let { item ->
                 convert(holder, holder.binding, item, payloads)
             }
         }

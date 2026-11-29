@@ -7,37 +7,6 @@
     <string name="library_no_subscriptions">No subscriptions yet</string>
     <string name="library_current_chapter">Current chapter: %s</string>
 
-    <style name="LibraryShortcut" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:minHeight">76dp</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:background">@drawable/bg_library_card</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
-        <item name="android:gravity">center</item>
-        <item name="android:drawablePadding">6dp</item>
-        <item name="drawableTint">@color/accent</item>
-        <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
-    <style name="LibraryLaunchRow" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:background">@drawable/bg_library_card</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
-        <item name="android:drawablePadding">10dp</item>
-        <item name="drawableTint">@color/accent</item>
-        <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
     <style name="BookInfoLink" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

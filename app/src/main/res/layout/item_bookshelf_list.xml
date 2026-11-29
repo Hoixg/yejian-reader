@@ -6,7 +6,7 @@
     android:id="@+id/cv_content"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_library_card"
+    android:background="?attr/selectableItemBackground"
     android:foreground="@drawable/bg_item_focused_on_tv"
     android:clickable="true"
     android:focusable="true">
@@ -51,8 +51,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/primaryText"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                     tools:text="神秘复苏" />
 
                 <FrameLayout

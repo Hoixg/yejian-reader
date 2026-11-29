@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yejian_search_books">搜索书名或作者</string>
+    <string name="yejian_content_sources">内容源</string>
+    <string name="yejian_appearance">外观</string>
+    <string name="yejian_general">通用</string>
+    <string name="yejian_subscription_options">订阅选项</string>
+    <string name="yejian_filter_discovery">搜索发现源</string>
+    <string name="yejian_discovery_rule_error">发现规则无法加载</string>
+    <string name="yejian_debug_name">页间 MD3</string>
+    <string name="yejian_find_books">找书</string>
+    <string name="yejian_source_type_text">小说</string>
+    <string name="yejian_source_type_image">图片</string>
+    <string name="yejian_source_type_video">视频</string>
+    <string name="yejian_source_type_file">文件</string>
+    <string name="yejian_builtin_links">内置入口</string>
+    <string name="yejian_my_subscriptions">我的订阅</string>
+    <string name="yejian_my_activity">我的阅读</string>
+    <string name="yejian_mode_system">系统</string>
+    <string name="yejian_mode_light">浅色</string>
+    <string name="yejian_mode_dark">深色</string>
+    <string name="yejian_mode_eink">墨水屏</string>
+    <string name="yejian_reader_tools">阅读规则</string>
+    <string name="yejian_empty_discovery_filtered">这个筛选下没有书源</string>
+    <string name="yejian_empty_bookshelf">书架还是空的</string>
+    <string name="yejian_advanced_settings">高级设置</string>
+    <string name="yejian_reading_playback">阅读与播放</string>
+    <string name="yejian_storage_maintenance">存储与维护</string>
+    <string name="yejian_add_or_import">添加或导入</string>
+    <string name="yejian_add_rule_subscription">添加订阅</string>
+    <string name="yejian_subscription_address">导入地址</string>
+    <string name="yejian_optional_name">名称（选填）</string>
+    <string name="yejian_save_and_import">保存并导入</string>
+    <string name="yejian_update_options">自动更新选项</string>
+    <string name="yejian_subscription_interval_error">请输入至少 1 小时的更新间隔</string>
+    <string name="yejian_subscription_save_error">保存订阅失败</string>
+    <string name="yejian_rule_subscription_empty">还没有规则订阅</string>
+    <string name="yejian_collection">藏书</string>
+    <string name="yejian_recent_reading">上次阅读</string>
+    <string name="yejian_discovery_sources">发现源</string>
+</resources>

@@ -11,7 +11,8 @@
         android:id="@+id/vw_menu_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@string/content"
+        android:background="@color/reader_menu_scrim"
+        android:contentDescription="@string/reader_dismiss_controls"
         tools:layout_editor_absoluteX="0dp"
         tools:layout_editor_absoluteY="0dp" />
 
@@ -21,14 +22,15 @@
         android:layout_height="wrap_content"
         android:theme="?attr/actionBarStyle"
         app:layout_constraintTop_toTopOf="parent"
-        app:opaque="true" >
+        app:opaque="true"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge">
 
         <LinearLayout
             android:id="@+id/title_bar_addition"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="46dp"
+            android:minHeight="38dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="4dp"
@@ -40,10 +42,10 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center_vertical"
-                android:minHeight="44dp"
+                android:minHeight="38dp"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:textSize="14sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:visibility="gone"
                 tools:text="章节名" />
 
@@ -86,6 +88,9 @@
         android:background="@color/transparent30"
         android:gravity="center_horizontal"
         android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintHeight_max="220dp"
+        app:layout_constraintVertical_bias="1"
         app:layout_constraintBottom_toTopOf="@+id/bottom_menu"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/title_bar"
@@ -136,101 +141,64 @@
             android:id="@+id/ll_bottom_bg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="8dp"
             android:background="@color/background_menu"
-            android:paddingTop="9dp"
+            android:clipToOutline="true"
+            android:orientation="vertical"
+            android:paddingTop="12dp"
             android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/tv_read_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="@color/secondaryText"
+                android:visibility="invisible" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:baselineAligned="false"
+                android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp">
 
-                <TextView
-                    style="@style/ReaderChapterButton"
+                <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/tv_pre"
-                    android:text="@string/previous_chapter"
-                    android:enabled="false" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal"
-                    android:layout_marginHorizontal="6dp">
-
-                    <TextView
-                        android:id="@+id/tv_read_progress"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="12sp"
-                        android:textColor="@color/secondaryText"
-                        android:visibility="invisible" />
-
-                    <io.legado.app.lib.theme.view.ThemeSeekBar
-                        android:id="@+id/seek_read_page"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:contentDescription="@string/progress_bar_behavior" />
-
-                </LinearLayout>
-
-                <TextView
                     style="@style/ReaderChapterButton"
+                    android:contentDescription="@string/previous_chapter"
+                    android:enabled="false"
+                    app:srcCompat="@drawable/ic_reader_previous" />
+
+                <io.legado.app.lib.theme.view.ThemeSeekBar
+                    android:id="@+id/seek_read_page"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/progress_bar_behavior" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
                     android:id="@+id/tv_next"
-                    android:text="@string/next_chapter"
-                    android:enabled="false" />
+                    style="@style/ReaderChapterButton"
+                    android:contentDescription="@string/next_chapter"
+                    android:enabled="false"
+                    app:srcCompat="@drawable/ic_library_next" />
 
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
                 android:baselineAligned="false"
-                android:paddingHorizontal="12dp"
-                android:paddingBottom="3dp">
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    style="@style/ReaderMenuTool"
-                    android:id="@+id/fabSearch"
-                    android:contentDescription="@string/search_content"
-                    android:tooltipText="@string/search_content"
-                    android:src="@drawable/ic_search" />
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    style="@style/ReaderMenuTool"
-                    android:id="@+id/fabAutoPage"
-                    android:contentDescription="@string/auto_next_page"
-                    android:tooltipText="@string/auto_next_page"
-                    android:src="@drawable/ic_auto_page" />
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    style="@style/ReaderMenuTool"
-                    android:id="@+id/fabReplaceRule"
-                    android:contentDescription="@string/replace_rule_title"
-                    android:tooltipText="@string/replace_rule_title"
-                    android:src="@drawable/ic_find_replace" />
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    style="@style/ReaderMenuTool"
-                    android:id="@+id/fabNightTheme"
-                    android:contentDescription="@string/dark_theme"
-                    android:tooltipText="@string/dark_theme"
-                    android:src="@drawable/ic_brightness" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:baselineAligned="false"
-                android:paddingHorizontal="8dp">
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
 
                 <LinearLayout
                     style="@style/ReaderMenuAction"
@@ -255,7 +223,7 @@
                         android:maxLines="1"
                         android:importantForAccessibility="no"
                         android:textColor="@color/primaryText"
-                        android:textSize="13sp"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:text="@string/chapter_list" />
 
                 </LinearLayout>
@@ -283,7 +251,7 @@
                         android:maxLines="1"
                         android:importantForAccessibility="no"
                         android:textColor="@color/primaryText"
-                        android:textSize="13sp"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:text="@string/reader_layout_shortcut" />
 
                 </LinearLayout>
@@ -311,7 +279,7 @@
                         android:maxLines="1"
                         android:importantForAccessibility="no"
                         android:textColor="@color/primaryText"
-                        android:textSize="13sp"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:text="@string/read_aloud" />
 
                 </LinearLayout>
@@ -339,10 +307,61 @@
                         android:maxLines="1"
                         android:importantForAccessibility="no"
                         android:textColor="@color/primaryText"
-                        android:textSize="13sp"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:text="@string/setting" />
 
                 </LinearLayout>
+
+            </LinearLayout>
+
+            <View
+                android:id="@+id/tools_divider"
+                style="@style/Widget.Yejian.Divider"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:baselineAligned="false"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    style="@style/ReaderMenuTool"
+                    android:id="@+id/fabSearch"
+                    android:contentDescription="@string/search_content"
+                    android:tooltipText="@string/search_content"
+                    android:src="@drawable/ic_search" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    style="@style/ReaderMenuTool"
+                    android:id="@+id/fabAutoPage"
+                    android:contentDescription="@string/auto_next_page"
+                    android:tooltipText="@string/auto_next_page"
+                    android:src="@drawable/ic_auto_page" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    style="@style/ReaderMenuTool"
+                    android:id="@+id/fabReplaceRule"
+                    android:contentDescription="@string/replace_rule_title"
+                    android:tooltipText="@string/replace_rule_title"
+                    android:src="@drawable/ic_find_replace" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    style="@style/ReaderMenuTool"
+                    android:id="@+id/fabNightTheme"
+                    android:contentDescription="@string/dark_theme"
+                    android:tooltipText="@string/dark_theme"
+                    android:src="@drawable/ic_reader_night" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    style="@style/ReaderMenuTool"
+                    android:id="@+id/fab_brightness"
+                    android:contentDescription="@string/brightness"
+                    android:tooltipText="@string/brightness"
+                    android:src="@drawable/ic_reader_brightness" />
 
             </LinearLayout>
 

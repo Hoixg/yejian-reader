@@ -8,11 +8,15 @@
 
     <io.legado.app.ui.widget.TitleBar
         android:id="@+id/title_bar"
+        style="@style/Widget.Yejian.MainTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:attachToActivity="false"
-        app:contentLayout="@layout/view_tab_layout_min"
         app:title="@string/bookshelf" />
+
+    <include android:id="@+id/bookshelf_actions" layout="@layout/view_bookshelf_actions" />
+
+    <include layout="@layout/view_tab_layout_min" />
 
     <androidx.viewpager.widget.ViewPager
         android:id="@+id/view_pager_bookshelf"

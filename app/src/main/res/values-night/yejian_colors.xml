@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="yejian_on_primary">#162966</color>
+    <color name="yejian_action_surface">#313F73</color>
+    <color name="yejian_action_text">#DFE6FF</color>
+    <color name="yejian_search_surface">#252D3E</color>
+    <color name="yejian_feature_surface">#283659</color>
+    <color name="yejian_hero_start">#222F59</color>
+    <color name="yejian_hero_end">#303C69</color>
+    <color name="yejian_hero_text">#F6F8FF</color>
+    <color name="yejian_hero_muted">#D3DCF9</color>
+    <color name="yejian_hero_icon_surface">#384875</color>
+    <color name="yejian_hero_cta">#EBF0FF</color>
+    <color name="yejian_hero_cta_text">#192C61</color>
+    <color name="yejian_row_line">#303749</color>
+    <color name="yejian_group_surface">#242C40</color>
+</resources>

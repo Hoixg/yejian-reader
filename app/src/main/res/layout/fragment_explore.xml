@@ -10,14 +10,109 @@
 
     <io.legado.app.ui.widget.TitleBar
         android:id="@+id/title_bar"
+        style="@style/Widget.Yejian.MainTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:title="@string/discovery"
         app:attachToActivity="false" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/find_books"
+        style="@style/Widget.Yejian.SearchAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/yejian_search_books"
+        android:textColor="?attr/colorOnSurface"
+        app:backgroundTint="@color/yejian_search_surface"
+        app:icon="@drawable/ic_search"
+        app:iconTint="@color/accent" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/discover_types"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:checkedChip="@id/discover_all"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_all"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/all" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_text"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/yejian_source_type_text" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_images"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/yejian_source_type_image" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_video"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/yejian_source_type_video" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_audio"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/audio" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/discover_files"
+                style="@style/Widget.Yejian.FilterChip"
+                android:text="@string/yejian_source_type_file" />
+
+        </com.google.android.material.chip.ChipGroup>
+
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Widget.Yejian.SectionTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/yejian_discovery_sources" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/filter_sources"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/yejian_filter_discovery"
+            app:srcCompat="@drawable/ic_search"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+    </LinearLayout>
+
     <include
         android:id="@+id/source_search"
-        layout="@layout/view_library_search" />
+        layout="@layout/view_library_search"
+        android:visibility="gone" />
+
+    <View
+        style="@style/Widget.Yejian.Divider"
+        android:layout_marginHorizontal="20dp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -65,19 +160,14 @@
                 android:textSize="16sp"
                 android:text="@string/explore_empty" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/manage_sources"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/import_book_sources"
+                style="@style/Widget.Yejian.Action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_library_tint"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center"
-                android:minHeight="48dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:textColor="@color/accent"
-                android:text="@string/book_source_manage" />
+                android:layout_marginTop="8dp"
+                android:text="@string/import_book_source"
+                app:icon="@drawable/ic_import" />
 
         </LinearLayout>
 

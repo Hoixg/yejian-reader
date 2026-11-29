@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yejian_search_books">Search books</string>
+    <string name="yejian_content_sources">Sources</string>
+    <string name="yejian_appearance">Appearance</string>
+    <string name="yejian_general">General</string>
+    <string name="yejian_subscription_options">Subscription options</string>
+    <string name="yejian_filter_discovery">Search discovery sources</string>
+    <string name="yejian_discovery_rule_error">Invalid discovery rule</string>
+    <string name="yejian_debug_name">Yejian MD3</string>
+    <string name="yejian_find_books">Find books</string>
+    <string name="yejian_source_type_text">Novels</string>
+    <string name="yejian_source_type_image">Images</string>
+    <string name="yejian_source_type_video">Video</string>
+    <string name="yejian_source_type_file">Files</string>
+    <string name="yejian_builtin_links">Built-in sources</string>
+    <string name="yejian_my_subscriptions">My subscriptions</string>
+    <string name="yejian_my_activity">Activity</string>
+    <string name="yejian_mode_system">System</string>
+    <string name="yejian_mode_light">Light</string>
+    <string name="yejian_mode_dark">Dark</string>
+    <string name="yejian_mode_eink">E-Ink</string>
+    <string name="yejian_reader_tools">Reading rules</string>
+    <string name="yejian_empty_discovery_filtered">No sources in this view</string>
+    <string name="yejian_empty_bookshelf">Your bookshelf is empty</string>
+    <string name="yejian_advanced_settings">Advanced settings</string>
+    <string name="yejian_reading_playback">Reading and playback</string>
+    <string name="yejian_storage_maintenance">Storage and maintenance</string>
+    <string name="yejian_add_or_import">Add or import</string>
+    <string name="yejian_add_rule_subscription">Add subscription</string>
+    <string name="yejian_subscription_address">Import address</string>
+    <string name="yejian_optional_name">Name (optional)</string>
+    <string name="yejian_save_and_import">Save and import</string>
+    <string name="yejian_update_options">Auto-update options</string>
+    <string name="yejian_subscription_interval_error">Enter an interval of at least one hour</string>
+    <string name="yejian_subscription_save_error">Unable to save subscription</string>
+    <string name="yejian_rule_subscription_empty">No rule subscriptions yet</string>
+    <string name="yejian_collection">Collection</string>
+    <string name="yejian_recent_reading">Last read</string>
+    <string name="yejian_discovery_sources">Discovery sources</string>
+</resources>

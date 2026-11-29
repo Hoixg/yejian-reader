@@ -24,6 +24,7 @@ import io.legado.app.R
 import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.AppLog
+import io.legado.app.constant.BookSourceType
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BaseSource
 import io.legado.app.data.entities.BookSource
@@ -49,6 +50,7 @@ import io.legado.app.utils.removeLastElement
 import io.legado.app.utils.setSelectionSafely
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
+import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.visible
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
@@ -71,8 +73,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
     private val textRecycler = arrayListOf<AutoCompleteTextView>()
     private val selectRecycler = arrayListOf<LinearLayout>()
 
-    private var exIndex = -1
-    private var scrollTo = -1
+    private var expandedSourceUrl: String? = null
     private var lastClickTime: Long = 0
     private val sourceKinds = ConcurrentHashMap<String, List<ExploreKind>>()
     private var saveInfoMapJob: Job? = null
@@ -90,38 +91,60 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
         binding.run {
             if (payloads.isEmpty()) {
                 tvName.text = item.bookSourceName
-            }
-            if (exIndex == holder.layoutPosition) {
-                ivStatus.setImageResource(R.drawable.ic_expand_more)
-                rotateLoading.loadingColor = context.accentColor
-                rotateLoading.visible()
-                Coroutine.async(callBack.scope) {
-                    sourceKinds[item.bookSourceUrl]?.also {
-                        return@async it
-                    }
-                    item.exploreKinds().also {
-                        sourceKinds[item.bookSourceUrl] = it
-                    }
-                }.onSuccess { kindList ->
-                    upKindList(this@run, item, kindList, exIndex)
-                }.onFinally {
-                    rotateLoading.gone()
-                    if (scrollTo >= 0) {
-                        callBack.scrollTo(scrollTo)
-                        scrollTo = -1
-                    }
+                val (label, icon) = when (item.bookSourceType) {
+                    BookSourceType.image -> R.string.yejian_source_type_image to R.drawable.ic_image
+                    BookSourceType.video -> R.string.yejian_source_type_video to R.drawable.ic_play_outline_24dp
+                    BookSourceType.audio -> R.string.audio to R.drawable.ic_read_aloud
+                    BookSourceType.file -> R.string.yejian_source_type_file to R.drawable.ic_folder_outline
+                    else -> R.string.yejian_source_type_text to R.drawable.ic_bottom_books_e
                 }
-            } else kotlin.runCatching {
-                ivStatus.setImageResource(R.drawable.ic_library_next)
-                rotateLoading.gone()
-                recyclerFlexbox(flexbox)
-                flexbox.gone()
+                ivSourceIcon.setImageResource(icon)
+                val type = context.getString(label)
+                val group = item.bookSourceGroup?.trim().orEmpty()
+                tvSourceDetail.text = if (group.isEmpty()) type else "$type · $group"
+            }
+            val sourceUrl = item.bookSourceUrl
+            val expanded = expandedSourceUrl == sourceUrl
+            ivStatus.setImageResource(
+                if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more
+            )
+            recyclerFlexbox(flexbox)
+            flexbox.gone()
+            rotateLoading.gone()
+            if (!expanded) return
+
+            val cachedKinds = sourceKinds[sourceUrl]
+            if (cachedKinds != null) {
+                upKindList(binding, item, cachedKinds)
+                return
+            }
+
+            rotateLoading.loadingColor = context.accentColor
+            rotateLoading.visible()
+
+            fun stillExpanded(): Boolean =
+                expandedSourceUrl == sourceUrl &&
+                    getItem(holder.bindingAdapterPosition)?.bookSourceUrl == sourceUrl
+
+            Coroutine.async(callBack.scope) {
+                item.exploreKinds().also { sourceKinds[sourceUrl] = it }
+            }.onSuccess { kinds ->
+                if (stillExpanded()) upKindList(binding, item, kinds)
+            }.onError { error ->
+                AppLog.put("${item.bookSourceName}: ${error.localizedMessage}", error)
+                if (stillExpanded()) context.toastOnUi(R.string.yejian_discovery_rule_error)
+            }.onFinally {
+                if (stillExpanded()) rotateLoading.gone()
             }
         }
     }
 
     @SuppressLint("SetTextI18n", "ClickableViewAccessibility")
-    private fun upKindList(binding: ItemFindBookBinding, item: BookSourcePart, kinds: List<ExploreKind>, exIndex: Int) {
+    private fun upKindList(
+        binding: ItemFindBookBinding,
+        item: BookSourcePart,
+        kinds: List<ExploreKind>
+    ) {
         if (kinds.isEmpty()) {
             return
         }
@@ -143,7 +166,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                         }
 
                         override fun reUiView(deltaUp: Boolean) {
-                            refreshExplore(item, exIndex, binding)
+                            refreshExplore(item)
                         }
                     })
             }
@@ -349,7 +372,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                             }
                             apply(tv)
                         }
-                        val chars = kind.chars?.filterNotNull() ?: listOf("chars","is null")
+                        val chars = kind.chars.orEmpty().filterNotNull().ifEmpty { listOf(kind.default.orEmpty()) }
                         val infoV = infoMap[title]
                         var char = if (infoV.isNullOrEmpty()) {
                             (kind.default ?: chars[0]).also {
@@ -451,7 +474,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                                 spName.text = "err"
                             }
                         }
-                        val chars = kind.chars?.filterNotNull() ?: listOf("chars","is null")
+                        val chars = kind.chars.orEmpty().filterNotNull().ifEmpty { listOf(kind.default.orEmpty()) }
                         val adapter = ArrayAdapter(
                             context,
                             R.layout.item_text_common,
@@ -580,31 +603,35 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
     override fun registerListener(holder: ItemViewHolder, binding: ItemFindBookBinding) {
         binding.apply {
             llTitle.setOnClickListener {
-                val position = holder.layoutPosition
-                val oldEx = exIndex
-                exIndex = if (exIndex == position) -1 else position
-                notifyItemChanged(oldEx, false)
-                if (exIndex != -1) {
-                    scrollTo = position
-                    callBack.scrollTo(position)
-                    notifyItemChanged(position, false)
-                }
+                val position = holder.bindingAdapterPosition
+                val sourceUrl = getItem(position)?.bookSourceUrl ?: return@setOnClickListener
+                val previousSourceUrl = expandedSourceUrl
+                expandedSourceUrl = sourceUrl.takeUnless { it == previousSourceUrl }
+                if (previousSourceUrl != sourceUrl) notifySourceChanged(previousSourceUrl)
+                notifyItemChanged(position, false)
+                if (expandedSourceUrl != null) callBack.scrollTo(position)
+            }
+            sourceOptions.setOnClickListener {
+                showMenu(binding, holder.bindingAdapterPosition)
             }
             llTitle.onLongClick {
-                showMenu(binding, holder.layoutPosition)
+                showMenu(binding, holder.bindingAdapterPosition)
             }
         }
     }
 
+    private fun notifySourceChanged(sourceUrl: String?): Boolean {
+        if (sourceUrl == null) return false
+        val position = getItems().indexOfFirst { it.bookSourceUrl == sourceUrl }
+        if (position < 0) return false
+        notifyItemChanged(position, false)
+        return true
+    }
+
     fun compressExplore(): Boolean {
-        return if (exIndex < 0) {
-            false
-        } else {
-            val oldExIndex = exIndex
-            exIndex = -1
-            notifyItemChanged(oldExIndex)
-            true
-        }
+        val sourceUrl = expandedSourceUrl
+        expandedSourceUrl = null
+        return notifySourceChanged(sourceUrl)
     }
 
     fun onPause() {
@@ -619,21 +646,22 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
         }
     }
 
-    private fun refreshExplore(source: BookSourcePart, position: Int, binding: ItemFindBookBinding) {
-        binding.rotateLoading.visible()
+    private fun refreshExplore(source: BookSourcePart) {
         Coroutine.async(callBack.scope) {
             source.clearExploreKindsCache()
-            sourceKinds[source.bookSourceUrl] = source.exploreKinds()
-        }.onSuccess {
-            notifyItemChanged(position, false)
-        }.onFinally {
-            binding.rotateLoading.gone()
+            source.exploreKinds()
+        }.onSuccess { kinds ->
+            sourceKinds[source.bookSourceUrl] = kinds
+            notifySourceChanged(source.bookSourceUrl)
+        }.onError { error ->
+            AppLog.put("${source.bookSourceName}: ${error.localizedMessage}", error)
+            context.toastOnUi(R.string.yejian_discovery_rule_error)
         }
     }
 
     private fun showMenu(binding: ItemFindBookBinding, position: Int): Boolean {
         val source = getItem(position) ?: return true
-        val popupMenu = PopupMenu(context, binding.llTitle)
+        val popupMenu = PopupMenu(context, binding.sourceOptions)
         popupMenu.inflate(R.menu.explore_item)
         popupMenu.menu.findItem(R.id.menu_login).isVisible = source.hasLoginUrl
         popupMenu.setOnMenuItemClickListener {
@@ -646,7 +674,7 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                     putExtra("key", source.bookSourceUrl)
                 }
 
-                R.id.menu_refresh -> refreshExplore(source, position, binding)
+                R.id.menu_refresh -> refreshExplore(source)
 
                 R.id.menu_del -> callBack.deleteSource(source)
             }

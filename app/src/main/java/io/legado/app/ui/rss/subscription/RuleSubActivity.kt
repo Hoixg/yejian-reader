@@ -1,14 +1,13 @@
 package io.legado.app.ui.rss.subscription
 
-import android.annotation.SuppressLint
+import android.content.DialogInterface
+import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.Menu
-import android.view.MenuItem
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.legado.app.R
 import io.legado.app.base.BaseActivity
 import io.legado.app.constant.AppLog
@@ -25,6 +24,7 @@ import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
@@ -46,22 +46,8 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
         initData()
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.source_subscription, menu)
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_add -> {
-                val order = appDb.ruleSubDao.maxOrder + 1
-                editSubscription(RuleSub(customOrder = order))
-            }
-        }
-        return super.onCompatOptionsItemSelected(item)
-    }
-
     private fun initView() {
+        binding.addSubscription.setOnClickListener { showSubscriptionEditor() }
         binding.recyclerView.adapter = adapter
         binding.recyclerView.applyNavigationBarPadding()
         val itemTouchCallback = ItemTouchCallback(adapter)
@@ -94,87 +80,111 @@ class RuleSubActivity : BaseActivity<ActivityRuleSubBinding>(),
         }
     }
 
-    @SuppressLint("SetTextI18n")
     override fun editSubscription(ruleSub: RuleSub) {
-        alert(R.string.rule_subscription) {
-            val alertBinding = DialogRuleSubEditBinding.inflate(layoutInflater).apply {
-                if (ruleSub.type !in 0..<spType.count) {
-                    ruleSub.type = 0
-                }
-                spType.setSelection(ruleSub.type)
-                etName.setText(ruleSub.name)
-                etUrl.setText(ruleSub.url)
-                autoUpdate.isChecked = ruleSub.autoUpdate
-                silentUpdate.isChecked = ruleSub.silentUpdate
-                etUpdateInterval.setText(ruleSub.updateInterval.toString())
-                etUpdateInterval.isEnabled = ruleSub.autoUpdate
-                if (ruleSub.updateInterval > 0) {
-                    silentUpdate.isEnabled = true
-                }
-                autoUpdate.setOnCheckedChangeListener { _, isChecked ->
-                    if (isChecked && ruleSub.updateInterval == 0){
-                        etUpdateInterval.setText("24")
-                    }
-                    else if (!isChecked) {
-                        etUpdateInterval.setText("0")
-                    }
-                    etUpdateInterval.isEnabled = isChecked
-                    silentUpdate.isEnabled = isChecked
-                }
-                etUpdateInterval.addTextChangedListener(object : TextWatcher {
-                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                    }
-                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    }
-                    override fun afterTextChanged(s: Editable?) {
-                        if (s.toString().toIntOrNull() == 0) {
-                            silentUpdate.isChecked = false
-                            autoUpdate.isChecked = false
-                            silentUpdate.isEnabled = false
-                        }
-                        else {
-                            silentUpdate.isEnabled = true
-                        }
-                    }
-                })
-            }
-            customView { alertBinding.root }
-            okButton {
-                lifecycleScope.launch {
-                    ruleSub.type = alertBinding.spType.selectedItemPosition
-                    ruleSub.name = alertBinding.etName.text?.toString() ?: ""
-                    ruleSub.url = alertBinding.etUrl.text?.toString() ?: ""
-                    ruleSub.autoUpdate = alertBinding.autoUpdate.isChecked
-                    ruleSub.silentUpdate = alertBinding.silentUpdate.isChecked
-                    val intervalText = alertBinding.etUpdateInterval.text?.toString()
-                    ruleSub.updateInterval = if (intervalText.isNullOrEmpty()) {
-                        0
-                    } else {
-                        intervalText.toIntOrNull() ?: 0
-                    }
-                    if (ruleSub.url.isBlank()) {
-                        toastOnUi(getString(R.string.null_url))
-                        return@launch
-                    }
-                    val rs = withContext(IO) {
-                        appDb.ruleSubDao.findByUrl(ruleSub.url)
-                    }
-                    if (rs != null && rs.id != ruleSub.id) {
-                        toastOnUi("${getString(R.string.url_already)}(${rs.name})")
-                        return@launch
-                    }
-                    withContext(IO) {
-                        appDb.ruleSubDao.insert(ruleSub)
-                    }
-                }
-            }
-            cancelButton()
-        }
+        showSubscriptionEditor(ruleSub)
     }
 
+    private fun showSubscriptionEditor(original: RuleSub? = null) {
+        val draft = original?.copy() ?: RuleSub()
+        val form = DialogRuleSubEditBinding.inflate(layoutInflater)
+        with(form) {
+            spType.setSelection(draft.type.takeIf { it in 0 until spType.count } ?: 0)
+            etName.setText(draft.name)
+            etUrl.setText(draft.url)
+            autoUpdate.isChecked = draft.autoUpdate
+            silentUpdate.isChecked = draft.silentUpdate
+            etUpdateInterval.setText(draft.updateInterval.takeIf { it > 0 }?.toString() ?: "24")
+            updateSchedule.isVisible = draft.autoUpdate
+            autoUpdate.setOnCheckedChangeListener { _, enabled -> updateSchedule.isVisible = enabled }
+            toggleUpdateOptions.setOnClickListener {
+                updateOptions.isVisible = !updateOptions.isVisible
+                toggleUpdateOptions.setIconResource(
+                    if (updateOptions.isVisible) R.drawable.ic_expand_less else R.drawable.ic_expand_more
+                )
+            }
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(if (original == null) R.string.yejian_add_rule_subscription else R.string.edit)
+            .setView(form.root)
+            .setPositiveButton(if (original == null) R.string.yejian_save_and_import else R.string.ok, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            val save = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+            save.setOnClickListener {
+                val url = form.etUrl.text.toString().trim()
+                form.tilUrl.error = null
+                form.tilUpdateInterval.error = null
+                if (url.isEmpty()) {
+                    form.tilUrl.error = getString(R.string.null_url)
+                    form.etUrl.requestFocus()
+                    return@setOnClickListener
+                }
+
+                val auto = form.autoUpdate.isChecked
+                val interval = form.etUpdateInterval.text.toString().toIntOrNull()
+                if (auto && (interval == null || interval < 1)) {
+                    form.updateOptions.isVisible = true
+                    form.toggleUpdateOptions.setIconResource(R.drawable.ic_expand_less)
+                    form.tilUpdateInterval.error = getString(R.string.yejian_subscription_interval_error)
+                    form.etUpdateInterval.requestFocus()
+                    return@setOnClickListener
+                }
+
+                draft.url = url
+                draft.name = form.etName.text.toString().trim().ifEmpty {
+                    Uri.parse(url).host ?: getString(R.string.rule_subscription)
+                }
+                draft.type = form.spType.selectedItemPosition
+                draft.autoUpdate = auto
+                draft.silentUpdate = auto && form.silentUpdate.isChecked
+                draft.updateInterval = if (auto) interval ?: 0 else 0
+
+                save.isEnabled = false
+                lifecycleScope.launch {
+                    try {
+                        val conflict = withContext(IO) { saveSubscription(draft, original == null) }
+                        if (!dialog.isShowing) return@launch
+                        if (conflict != null) {
+                            form.tilUrl.error = "${getString(R.string.url_already)} (${conflict.name})"
+                            form.etUrl.requestFocus()
+                            return@launch
+                        }
+                        dialog.dismiss()
+                        if (original == null) openSubscription(draft)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        AppLog.put(getString(R.string.yejian_subscription_save_error), error)
+                        toastOnUi(R.string.yejian_subscription_save_error)
+                    } finally {
+                        save.isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun saveSubscription(draft: RuleSub, isNew: Boolean): RuleSub? =
+        appDb.runInTransaction<RuleSub?> {
+            val dao = appDb.ruleSubDao
+            val conflict = dao.findByUrl(draft.url)?.takeUnless { it.id == draft.id }
+            if (conflict == null) {
+                if (isNew) draft.customOrder = dao.maxOrder + 1
+                dao.insert(draft)
+            }
+            conflict
+        }
+
     override fun delSubscription(ruleSub: RuleSub) {
-        lifecycleScope.launch(IO) {
-            appDb.ruleSubDao.delete(ruleSub)
+        alert(R.string.delete) {
+            setMessage(ruleSub.name.ifBlank { ruleSub.url })
+            noButton()
+            yesButton {
+                lifecycleScope.launch(IO) { appDb.ruleSubDao.delete(ruleSub) }
+            }
         }
     }
 
